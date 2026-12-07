@@ -32,6 +32,8 @@ export interface NextDrop {
   at: number;
   name: string;
   isRace: boolean;
+  /** the first race of a season: the off-season ends here */
+  opener: boolean;
 }
 
 export type PlaylistState =
@@ -40,7 +42,7 @@ export type PlaylistState =
       kind: 'daily'; week: Week; playlist: Playlist; revealed: Track[]; latest: Track; latestIsToday: boolean;
       day: number; days: number; nextAt: number; nextIsDrop: boolean;
     }
-  | { kind: 'dropped'; week: Week; playlist: Playlist }
+  | { kind: 'dropped'; week: Week; playlist: Playlist; /** off weeks only: what comes after */ next: NextDrop | null }
   | { kind: 'soon'; raceName: string }
   | {
       kind: 'waiting'; message: string | null; next: NextDrop | null; seasonOver: number | null;
@@ -53,14 +55,35 @@ export function raceNameFor(week: Week, cal: CalendarInfo): string | null {
   return cal.weekends.find(w => w.round === week.round)?.meeting.meeting_name ?? null;
 }
 
+type Race = { name: string; round: number; week: number; start: number; end: number };
+
+function racesOf(cal: CalendarInfo): Race[] {
+  return cal.weekends
+    .filter(w => !w.meeting.is_cancelled)
+    .map(w => ({ name: w.meeting.meeting_name, round: w.round, week: raceWeekStart(raceMoment(w).start), ...raceMoment(w) }));
+}
+
+/** The next playlist: a later entry in the file, else the next race week in the calendar. */
+function nextDrop(content: Content, cal: CalendarInfo, races: Race[], t: number): NextDrop | null {
+  const nextWeek = content.weeks.find(w => w.playlist && ms(w.startsAt) > t);
+  const nextRace = races.filter(r => r.week > t).sort((a, b) => a.week - b.week)[0];
+  if (nextWeek?.playlist) {
+    const p = nextWeek.playlist;
+    const name = raceNameFor(nextWeek, cal);
+    return { at: ms(p.tracks[0]?.revealAt ?? p.dropAt), name: name ?? p.title, isRace: name !== null, opener: name !== null && nextWeek.round === 1 };
+  }
+  return nextRace ? { at: nextRace.week, name: nextRace.name, isRace: true, opener: nextRace.round === 1 } : null;
+}
+
 export function getPlaylistState(content: Content, cal: CalendarInfo, now: Date): PlaylistState {
   const t = now.getTime();
   const week = activeWeek(content, now);
+  const races = racesOf(cal);
 
   if (week?.playlist) {
     const playlist = week.playlist;
     const drop = ms(playlist.dropAt);
-    if (t >= drop) return { kind: 'dropped', week, playlist };
+    if (t >= drop) return { kind: 'dropped', week, playlist, next: week.kind === 'off' ? nextDrop(content, cal, races, t) : null };
 
     const revealed = playlist.tracks.filter(x => ms(x.revealAt) <= t);
     const upcoming = playlist.tracks.map(x => ms(x.revealAt)).filter(x => x > t);
@@ -81,25 +104,13 @@ export function getPlaylistState(content: Content, cal: CalendarInfo, now: Date)
     };
   }
 
-  const races = cal.weekends
-    .filter(w => !w.meeting.is_cancelled)
-    .map(w => ({ name: w.meeting.meeting_name, week: raceWeekStart(raceMoment(w).start), ...raceMoment(w) }));
-
   // A race week without a playlist yet. Once its race is over, "coming soon" would be untrue.
   if (week?.kind !== 'off') {
     const current = races.find(r => r.week <= t && t < r.end);
     if (current) return { kind: 'soon', raceName: current.name };
   }
 
-  const nextWeek = content.weeks.find(w => w.playlist && ms(w.startsAt) > t);
-  const nextRace = races.filter(r => r.week > t).sort((a, b) => a.week - b.week)[0];
-  let next: NextDrop | null = null;
-  if (nextWeek?.playlist) {
-    const p = nextWeek.playlist;
-    next = { at: ms(p.tracks[0]?.revealAt ?? p.dropAt), name: raceNameFor(nextWeek, cal) ?? p.title, isRace: raceNameFor(nextWeek, cal) !== null };
-  } else if (nextRace) {
-    next = { at: nextRace.week, name: nextRace.name, isRace: true };
-  }
+  const next = nextDrop(content, cal, races, t);
 
   let seasonOver: number | null = null;
   if (!next) {

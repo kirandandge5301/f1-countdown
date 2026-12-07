@@ -1,10 +1,10 @@
 # Project Status
 
-_Last updated: 2026-11-25 · share cards and playlist on `feature/share-cards`, not merged; everything else on `main`_
+_Last updated: 2026-12-08 · everything on `main`_
 
 ## Done
 
-- **Share cards and race-week playlist (branch `feature/share-cards`, not merged)**
+- **Share cards and race-week playlist (merged 8 Dec 2026)**
   - Share cards drawn in the browser: countdown, fastest in qualifying, playlist out now; Story and
     Post; three layouts (N8, N7, N3). The hero's "Share" button replaces "Share Countdown on X".
   - The qualifying card says "fastest in qualifying", never "pole": Jolpica's qualifying P1 is not
@@ -12,10 +12,18 @@ _Last updated: 2026-11-25 · share cards and playlist on `feature/share-cards`, 
   - Share dialog: phone share sheet; on desktop copy image, X, Facebook, WhatsApp, download.
   - Playlist section after the hero, driven by `public/content/race-weeks.json` (empty for now).
     Music players load only after a tap. Hidden if the content file can't be loaded.
+  - First playlist live: **"after the flag"**, an off-season entry (7 Dec 2026 - 8 Mar 2027),
+    20 tracks picked from Kiran's "nov 26'" playlist, a public Spotify playlist
+    (`open.spotify.com/playlist/4aLI4eaq5J7Rkycc4EijYi`, made through the Spotify connector) and
+    the cover `public/playlists/after-the-flag-tyre.jpg`.
+  - Off weeks: the heading reads "Off-week playlist." ("Off-season playlist." when the next race is
+    a round 1), with a "Next up" card that counts down to the next playlist by the second.
+  - Track lists are columns of five that run sideways (no long vertical list); music players are
+    the slim versions with no scrolling list inside.
   - Card Studio at `/?studio` (unlisted, watermarked, no download or share).
   - The hero tagline comes from the week's entry; otherwise it stays "The roar is coming.", which is
     written in `src/sections/NextRaceSection.tsx`.
-  - Tests: `npm test` (vitest, dev only). Main bundle +13.8 KB gzipped (limit about 15).
+  - Tests: `npm test` (vitest, dev only, 84 tests). Main bundle +14.4 KB gzipped (limit about 15).
   - Brief, plan and research: `docs/share-cards/`. Daily steps: `docs/share-cards/DAILY-UPDATE.md`.
 - **V1 polish (merged)**
   - Light theme: the "NEXT" session card follows the theme tokens (a dark card on the light
@@ -185,8 +193,14 @@ once its contents are available: that file was not accessible when this was writ
 
 ## Needs a decision
 
-- **Phone test before merging** (`docs/share-cards/BRIEF.md`, section 13), then merge outside a race
-  weekend: 30 Nov - 3 Dec, or after the 6 Dec race.
+- **Phone test of sharing** (`docs/share-cards/BRIEF.md`, section 13) was skipped before merging;
+  try it on the live site (Instagram Story, X, WhatsApp, Copy caption, Play on Spotify).
+- **Playlist cover rights.** The cover is a Pirelli tyre photo found online and shows the Pirelli
+  and P ZERO logos (Kiran's call, 8 Dec). If a takedown request comes, swap `cover` in
+  `public/content/race-weeks.json`.
+- **Spotify playlist order and cover:** the public playlist plays in Spotify's shuffled order
+  (Another Life first) and showed Spotify's purple art on 8 Dec. Reorder it in the Spotify app;
+  the site needs no change.
 - **Sample card images** in `docs/share-cards/samples/` (54 files, not committed): keep a few in git?
 - **OpenF1 as a fallback calendar.** Jolpica is the source of the race list. Only when Jolpica
   has no calendar for a season (2027 today, until it publishes) or is down, the page falls back

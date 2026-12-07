@@ -6,7 +6,7 @@ import { useTimezone } from '@/context/TimezoneContext';
 import ShareButton from '@/features/share/ShareButton';
 import { SERVICES, SERVICE_NAMES, type Playlist, type Service, type Track } from './content';
 import { embedFor } from './embeds';
-import { getPlaylistState, raceNameFor } from './playlistState';
+import { getPlaylistState, raceNameFor, type NextDrop } from './playlistState';
 import { formatLeft, formatMoment, NowContext } from './time';
 import { useCalendarInfo, useSiteNow } from './useSiteNow';
 
@@ -105,6 +105,68 @@ function TrackRow({ track, number }: { track: Track; number: number }) {
   );
 }
 
+/**
+ * A long list as columns of five that run sideways (swipe on a phone), so the page doesn't grow tall.
+ * A track with links opens in the first service it has.
+ */
+function TrackGrid({ tracks, label }: { tracks: Track[]; label?: string }) {
+  return (
+    <ol
+      aria-label={label}
+      className="grid grid-flow-col grid-rows-5 auto-cols-[minmax(220px,1fr)] gap-x-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1"
+    >
+      {tracks.map((t, i) => {
+        const service = SERVICES.find(s => t.links?.[s]);
+        const title = service
+          ? <a href={t.links![service]} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">{t.title}</a>
+          : t.title;
+        return (
+          <li key={i} className="snap-start flex gap-3 py-2.5 min-w-0 border-b border-[var(--border-subtle)]">
+            <span className="font-mono text-xs text-[var(--text-secondary)] tabular-nums pt-1">{String(i + 1).padStart(2, '0')}</span>
+            <div className="min-w-0" title={`${t.title} · ${t.artist}`}>
+              <p className="text-sm text-[var(--text-primary)] truncate">{title}</p>
+              <p className="text-xs text-[var(--text-secondary)] truncate">{t.artist}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "90d 04h 12m 33s" */
+function formatTicking(leftMs: number): string {
+  const s = Math.max(0, Math.floor(leftMs / 1000));
+  return `${Math.floor(s / 86400)}d ${pad(Math.floor(s / 3600) % 24)}h ${pad(Math.floor(s / 60) % 60)}m ${pad(s % 60)}s`;
+}
+
+/** What comes next, counting down by the second (Studio's pretend time stands still). */
+function NextUp({ next, season, timezone }: { next: NextDrop; season: number; timezone: string }) {
+  const pretend = useContext(NowContext);
+  const [tick, setTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (pretend) return;
+    const id = setInterval(() => setTick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [pretend]);
+  const now = pretend ? pretend.getTime() : tick;
+  const what = next.isRace ? `${next.name.replace(/ Grand Prix$/, '')} race week` : next.name;
+
+  return (
+    <div className={`${CARD} space-y-2`}>
+      <p className="text-[11px] font-medium tracking-[0.2em] text-[#E10600] uppercase">Next up</p>
+      <p className="text-xl font-medium text-[var(--text-primary)]">{what}</p>
+      {next.opener && <p className="text-sm text-[var(--text-secondary)]">The {season} season opens here.</p>}
+      <p className="pt-2 text-[clamp(28px,4vw,40px)] font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.02em]" aria-live="off">
+        {formatTicking(next.at - now)}
+      </p>
+      <p className="text-sm text-[var(--text-secondary)]">Next playlist drops {formatMoment(next.at, timezone)}</p>
+    </div>
+  );
+}
+
 function Cover({ playlist }: { playlist: Playlist }) {
   const [broken, setBroken] = useState(false);
   if (!playlist.cover || broken) return null;
@@ -140,11 +202,16 @@ export default function PlaylistSection() {
   const name = 'week' in state ? raceNameFor(state.week, cal) : state.kind === 'soon' ? state.raceName : null;
   const left = (at: number) => formatLeft(at - now.getTime());
 
+  // Off weeks say so; the off-season is the off week whose next race opens a season
+  const offWeek = 'week' in state && state.week.kind === 'off';
+  const upNext = state.kind === 'dropped' || state.kind === 'waiting' ? state.next : null;
+  const offSeason = (offWeek || state.kind === 'waiting') && !!upNext?.opener;
+
   const heading = (
     <>
-      <SectionLabel text={name ?? 'Playlist'} />
+      <SectionLabel text={name ?? (offSeason ? 'Off-season' : 'Playlist')} />
       <h2 className="text-[clamp(36px,5vw,56px)] font-semibold text-[var(--text-primary)] tracking-[-0.02em] leading-tight mb-4">
-        Race-week playlist.
+        {offSeason ? 'Off-season playlist.' : offWeek ? 'Off-week playlist.' : 'Race-week playlist.'}
       </h2>
       {playlist && <p className="text-base text-[var(--text-secondary)] mb-10">{playlist.title}</p>}
     </>
@@ -187,9 +254,7 @@ export default function PlaylistSection() {
               </div>
               {next(state.nextAt, state.nextIsDrop, state.revealed.length + 1)}
               {state.revealed.length > 1 && (
-                <ol aria-label="Earlier tracks">
-                  {state.revealed.slice(0, -1).map((t, i) => <TrackRow key={i} track={t} number={i + 1} />)}
-                </ol>
+                <TrackGrid label="Earlier tracks" tracks={state.revealed.slice(0, -1)} />
               )}
               <Follow links={state.playlist.links} />
             </div>
@@ -210,7 +275,8 @@ export default function PlaylistSection() {
               </p>
               <Player key={state.week.id} links={state.playlist.links} title={state.playlist.title} />
               <Follow links={state.playlist.links} />
-              <ol>{state.playlist.tracks.map((t, i) => <TrackRow key={i} track={t} number={i + 1} />)}</ol>
+              <TrackGrid tracks={state.playlist.tracks} />
+              {state.next && <NextUp next={state.next} season={cal.season} timezone={timezone} />}
             </div>
           </div>
         )}
@@ -218,13 +284,7 @@ export default function PlaylistSection() {
         {state.kind === 'waiting' && (
           <div className="space-y-8">
             {state.message && <p className="text-lg text-[var(--text-primary)] max-w-2xl">{state.message}</p>}
-            {state.next && (
-              <p className="text-sm text-[var(--text-secondary)]">
-                Next playlist drops {formatMoment(state.next.at, timezone)} ·{' '}
-                {state.next.isRace ? `${state.next.name.replace(/ Grand Prix$/, '')} race week` : state.next.name} · in{' '}
-                <span className="text-[var(--text-primary)] tabular-nums">{left(state.next.at)}</span>
-              </p>
-            )}
+            {state.next && <div className="max-w-xl"><NextUp next={state.next} season={cal.season} timezone={timezone} /></div>}
             {state.seasonOver && (
               <p className="text-sm text-[var(--text-secondary)]">Next playlist: when the {state.seasonOver} season starts.</p>
             )}

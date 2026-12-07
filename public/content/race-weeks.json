@@ -1,5 +1,41 @@
 {
   "version": 1,
   "defaultOffWeekMessage": "No race this weekend, so no new playlist yet. We're waiting for lights out too. Back on race week.",
-  "weeks": []
+  "weeks": [
+    {
+      "id": "2026-off-season",
+      "kind": "off",
+      "startsAt": "2026-12-07T05:00:00+05:30",
+      "endsAt": "2027-03-08T05:00:00+05:30",
+      "layout": "N8",
+      "playlist": {
+        "title": "after the flag",
+        "cover": "playlists/after-the-flag-tyre.jpg",
+        "links": { "spotify": "https://open.spotify.com/playlist/4aLI4eaq5J7Rkycc4EijYi" },
+        "dropAt": "2026-12-07T05:00:00+05:30",
+        "tracks": [
+          { "title": "Eple", "artist": "Röyksopp", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Teenage Birdsong", "artist": "Four Tet", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Rainbows and Dreams (feat. SOAK)", "artist": "George FitzGerald", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Another Life", "artist": "SG Lewis", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Crave You (feat. Giselle)", "artist": "Flight Facilities", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Back 2 Basics (feat. EV)", "artist": "Duke Dumont", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "OMG (feat. Norma Jean Martine)", "artist": "TSHA", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "The Mood (Jayda G Remix)", "artist": "FLO & Jayda G", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "E-Dawn", "artist": "Dusky", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "I Could Be Madonna", "artist": "Barry Can't Swim & Sammy Virji", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Lost In Music (Edit)", "artist": "Oliver Heldens & Will Clarke", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Wanna Feel Like a Lover (feat. Ed Mac)", "artist": "Purple Disco Machine", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "I HEART YOU", "artist": "Confidence Man & Eliza Rose", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "DANGER DANGER", "artist": "Dom Dolla, Solomun & Skepta", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Talk To Me", "artist": "Two Shell & FKA twigs", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Brest", "artist": "Rone & John Stanier", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Finder", "artist": "Moderat", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Dawan", "artist": "Apparat", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Nova", "artist": "Burial & Four Tet", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Innerbloom XI", "artist": "RÜFÜS DU SOL & Hans Zimmer", "revealAt": "2026-12-07T05:00:00+05:30" }
+        ]
+      }
+    }
+  ]
 }

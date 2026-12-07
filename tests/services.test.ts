@@ -26,7 +26,7 @@ it('spotify strips ?si= and the language prefix', () => {
   expect(spotifyEmbed('https://open.spotify.com/track/abc123?si=zzz'))
     .toMatchObject({ src: 'https://open.spotify.com/embed/track/abc123', height: 152 });
   expect(spotifyEmbed('https://open.spotify.com/intl-de/playlist/abc'))
-    .toMatchObject({ src: 'https://open.spotify.com/embed/playlist/abc', height: 352 });
+    .toMatchObject({ src: 'https://open.spotify.com/embed/playlist/abc', height: 152 });
   expect(spotifyEmbed('https://example.com/track/abc')).toBeNull();
   expect(spotifyEmbed('not a link')).toBeNull();
 });
@@ -37,7 +37,7 @@ it('apple album ?i=, song and playlist', () => {
   expect(appleMusicEmbed('https://music.apple.com/in/song/x/2'))
     .toMatchObject({ src: 'https://embed.music.apple.com/in/song/x/2', height: 175 });
   expect(appleMusicEmbed('https://music.apple.com/in/playlist/x/pl.abc?l=en'))
-    .toMatchObject({ src: 'https://embed.music.apple.com/in/playlist/x/pl.abc', height: 450 });
+    .toMatchObject({ src: 'https://embed.music.apple.com/in/playlist/x/pl.abc', height: 175 });
   expect(appleMusicEmbed('https://music.apple.com/in/artist/x/2')).toBeNull();
 });
 

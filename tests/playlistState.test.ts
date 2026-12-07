@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '@/features/playlist/content';
 import { getPlaylistState, nextPlaylistChange, raceWeekStart, type CalendarInfo } from '@/features/playlist/playlistState';
-import { at, cal2026, file, weekEntry } from './helpers';
+import { at, cal2026, file, races2026, weekEntry } from './helpers';
 
 const content = (...weeks: unknown[]) => parseContent(file(...weeks)).content!;
 const qatar = content(weekEntry());
@@ -101,6 +101,27 @@ describe('weeks without a playlist', () => {
       kind: 'waiting', message: 'Holiday.', seasonOver: 2027, last: { week: { id: '2026-r22' } },
     });
   });
+
+  const offWithPlaylist = (start: string, end: string) => content({
+    id: `off-${start.slice(0, 10)}`, kind: 'off', startsAt: start, endsAt: end,
+    playlist: { title: 'Off', dropAt: start, tracks: [{ title: 'A', artist: 'B', revealAt: start }] },
+  });
+
+  it('an off-week playlist says what comes next', () => {
+    const c = offWithPlaylist('2026-11-02T05:00:00+05:30', '2026-11-09T05:00:00+05:30');
+    expect(run('2026-11-04T00:00:00Z', c)).toMatchObject({
+      kind: 'dropped', next: { name: 'Las Vegas Grand Prix', isRace: true, opener: false },
+    });
+  });
+
+  it('the off-season playlist points at the season opener', () => {
+    const c = offWithPlaylist('2026-01-05T05:00:00+05:30', '2026-01-12T05:00:00+05:30');
+    expect(run('2026-01-06T00:00:00Z', c)).toMatchObject({
+      kind: 'dropped', next: { name: races2026[0].raceName, opener: true },
+    });
+  });
+
+  it('a race-week playlist has no "next"', () => expect(run(day(5))).toMatchObject({ kind: 'dropped', next: null }));
 
   it('season over', () => {
     expect(run('2026-12-20T00:00:00Z', none)).toMatchObject({ kind: 'waiting', next: null, seasonOver: 2027 });
