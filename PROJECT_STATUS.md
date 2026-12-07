@@ -13,11 +13,11 @@ _Last updated: 2026-12-08 · everything on `main`_
   - Playlist section after the hero, driven by `public/content/race-weeks.json` (empty for now).
     Music players load only after a tap. Hidden if the content file can't be loaded.
   - First playlist live: **"after the flag"**, an off-season entry (7 Dec 2026 - 8 Mar 2027),
-    20 tracks picked from Kiran's "nov 26'" playlist, a public Spotify playlist
+    33 tracks matching the public Spotify playlist as Kiran edited it on 8 Dec, a public Spotify playlist
     (`open.spotify.com/playlist/4aLI4eaq5J7Rkycc4EijYi`, made through the Spotify connector) and
-    the cover `public/playlists/after-the-flag-tyre.jpg`.
+    the cover `public/playlists/after-the-flag-tyre.jpg`. When the Spotify playlist changes, the track list in `race-weeks.json` must be updated to match.
   - Off weeks: the heading reads "Off-week playlist." ("Off-season playlist." when the next race is
-    a round 1), with a "Next up" card that counts down to the next playlist by the second.
+    a round 1), with a "Next up" card that counts down to the next playlist by the second. The card also shows the off week's `offWeekMessage` from `race-weeks.json` (the hype line).
   - Track lists are columns of five that run sideways (no long vertical list); music players are
     the slim versions with no scrolling list inside.
   - Card Studio at `/?studio` (unlisted, watermarked, no download or share).

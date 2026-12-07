@@ -11,31 +11,47 @@
       "playlist": {
         "title": "after the flag",
         "cover": "playlists/after-the-flag-tyre.jpg",
-        "links": { "spotify": "https://open.spotify.com/playlist/4aLI4eaq5J7Rkycc4EijYi" },
+        "links": {
+          "spotify": "https://open.spotify.com/playlist/4aLI4eaq5J7Rkycc4EijYi"
+        },
         "dropAt": "2026-12-07T05:00:00+05:30",
         "tracks": [
-          { "title": "Eple", "artist": "Röyksopp", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Teenage Birdsong", "artist": "Four Tet", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Rainbows and Dreams (feat. SOAK)", "artist": "George FitzGerald", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Another Life", "artist": "SG Lewis", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Crave You (feat. Giselle)", "artist": "Flight Facilities", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Back 2 Basics (feat. EV)", "artist": "Duke Dumont", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "OMG (feat. Norma Jean Martine)", "artist": "TSHA", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "The Mood (Jayda G Remix)", "artist": "FLO & Jayda G", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "E-Dawn", "artist": "Dusky", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "VOGUE (feat. Tame Impala & FKA Twigs)", "artist": "Don Toliver", "revealAt": "2026-12-07T05:00:00+05:30" },
           { "title": "I Could Be Madonna", "artist": "Barry Can't Swim & Sammy Virji", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Lost In Music (Edit)", "artist": "Oliver Heldens & Will Clarke", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Wanna Feel Like a Lover (feat. Ed Mac)", "artist": "Purple Disco Machine", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Butterflies", "artist": "Clementine Douglas", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Do It", "artist": "Anna Lunoe", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "GOOD 4 ME", "artist": "MCAVOY", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "musica electronica", "artist": "yaego", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "You've Got To Let Go If You Want To Be Free", "artist": "Disclosure & Zedd", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "DANGER DANGER (feat. Skepta)", "artist": "Dom Dolla & Solomun", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Lost In Music - Edit", "artist": "Oliver Heldens & Will Clarke", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "The Mood - Jayda G Remix", "artist": "FLO & Jayda G", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Back 2 Basics", "artist": "Duke Dumont & EV", "revealAt": "2026-12-07T05:00:00+05:30" },
           { "title": "I HEART YOU", "artist": "Confidence Man & Eliza Rose", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "DANGER DANGER", "artist": "Dom Dolla, Solomun & Skepta", "revealAt": "2026-12-07T05:00:00+05:30" },
           { "title": "Talk To Me", "artist": "Two Shell & FKA twigs", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Brest", "artist": "Rone & John Stanier", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Finder", "artist": "Moderat", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Dawan", "artist": "Apparat", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Nova", "artist": "Burial & Four Tet", "revealAt": "2026-12-07T05:00:00+05:30" },
-          { "title": "Innerbloom XI", "artist": "RÜFÜS DU SOL & Hans Zimmer", "revealAt": "2026-12-07T05:00:00+05:30" }
+          { "title": "OMG (feat. Norma Jean Martine)", "artist": "TSHA & MAFRO", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "War Hero", "artist": "Don Toliver", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Confession", "artist": "James Hype", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Me+U", "artist": "Omar+", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Temptation", "artist": "Guy Burns, James Poole & Smokey Bubblin' B", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Did This Before", "artist": "ROOF", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "All Again", "artist": "Rose Gray", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Run Away With Me", "artist": "Carly Rae Jepsen", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Talking Walls (feat. Cantoalegre)", "artist": "HAAi & Skybreak", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Lockup", "artist": "Overmono", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Hungover", "artist": "Latroit, Fred Falke, Zen Freeman & Charlz", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Shined On Me - Les Bisous Remix", "artist": "Praise Cats, Andrea Love & Les Bisous", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Fuk Dat", "artist": "Bob Sinclar & Diva Avari", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "All I Wanna Do Is Party", "artist": "DEBBY FRIDAY", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "If You Want Me", "artist": "Loods & SG Lewis", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Feeling For You - Fcukers & Junior Sanchez Remix", "artist": "Cassius, Fcukers & Junior Sanchez", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Twice As Nice", "artist": "D.O.D, Armand Van Helden & Sam Harper", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Just A Little Bit More", "artist": "Mau P", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Feeling Emotions", "artist": "KETTAMA", "revealAt": "2026-12-07T05:00:00+05:30" },
+          { "title": "Leaving (feat. Tristan Henry)", "artist": "MK", "revealAt": "2026-12-07T05:00:00+05:30" }
         ]
-      }
+      },
+      "offWeekMessage": "off-season is not the vibe. but five red lights are warming up and the comeback is gonna be unreal fr 🔥"
     }
   ]
 }

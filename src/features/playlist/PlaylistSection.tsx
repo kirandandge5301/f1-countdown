@@ -143,7 +143,7 @@ function formatTicking(leftMs: number): string {
 }
 
 /** What comes next, counting down by the second (Studio's pretend time stands still). */
-function NextUp({ next, season, timezone }: { next: NextDrop; season: number; timezone: string }) {
+function NextUp({ next, season, timezone, message }: { next: NextDrop; season: number; timezone: string; message?: string }) {
   const pretend = useContext(NowContext);
   const [tick, setTick] = useState(() => Date.now());
   useEffect(() => {
@@ -157,6 +157,12 @@ function NextUp({ next, season, timezone }: { next: NextDrop; season: number; ti
   return (
     <div className={`${CARD} space-y-2`}>
       <p className="text-[11px] font-medium tracking-[0.2em] text-[#E10600] uppercase">Next up</p>
+      {/* Kiran's words for the wait, from race-weeks.json */}
+      {message && (
+        <p className="pt-1 pb-3 text-[clamp(20px,2.4vw,26px)] font-medium leading-snug tracking-[-0.01em] text-[var(--text-primary)] max-w-2xl">
+          {message}
+        </p>
+      )}
       <p className="text-xl font-medium text-[var(--text-primary)]">{what}</p>
       {next.opener && <p className="text-sm text-[var(--text-secondary)]">The {season} season opens here.</p>}
       <p className="pt-2 text-[clamp(28px,4vw,40px)] font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.02em]" aria-live="off">
@@ -276,7 +282,7 @@ export default function PlaylistSection() {
               <Player key={state.week.id} links={state.playlist.links} title={state.playlist.title} />
               <Follow links={state.playlist.links} />
               <TrackGrid tracks={state.playlist.tracks} />
-              {state.next && <NextUp next={state.next} season={cal.season} timezone={timezone} />}
+              {state.next && <NextUp next={state.next} season={cal.season} timezone={timezone} message={state.week.offWeekMessage} />}
             </div>
           </div>
         )}
