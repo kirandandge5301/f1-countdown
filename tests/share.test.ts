@@ -40,9 +40,10 @@ it('hashtags', () => {
 });
 
 it('links', () => {
-  expect(shareLink('https://a.b', countdown(), 'x')).toBe('https://a.b/?utm_source=x&utm_medium=social&utm_campaign=countdown-2026-r22');
-  expect(shareLink('https://a.b', playlist, 'copy')).toMatch(/campaign=playlist-2026-r22#playlist$/);
-  expect(shareLink('https://a.b', { ...playlist, round: null }, 'copy')).toContain('playlist-2026-offweek');
+  // short links: no tracking tags
+  expect(shareLink('https://a.b', countdown())).toBe('https://a.b/');
+  expect(shareLink('https://a.b', playlist)).toBe('https://a.b/#playlist');
+  expect(shareLink('https://a.b', { ...playlist, round: null })).toBe('https://a.b/#playlist');
   expect(xUrl('a b', 'https://a.b/?c=d')).toBe('https://x.com/intent/tweet?text=a%20b&url=https%3A%2F%2Fa.b%2F%3Fc%3Dd');
   expect(facebookUrl('https://a.b')).toBe('https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fa.b');
   expect(whatsappUrl('hi #F1', 'https://a.b')).toBe('https://wa.me/?text=hi%20%23F1%20https%3A%2F%2Fa.b');

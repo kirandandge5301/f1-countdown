@@ -109,7 +109,7 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
   const ready = picture && picture.offer === offer && picture.format === format ? picture : null;
   const base = siteUrl();
   const text = offer ? caption(offer.model, offer.hashtag) : '';
-  const link = (source: Parameters<typeof shareLink>[2]) => (offer ? shareLink(base, offer.model, source) : base);
+  const link = offer ? shareLink(base, offer.model) : base;
   const phone = ready ? canShareImage(ready.file) : window.matchMedia('(pointer: coarse)').matches;
 
   const refresh = () => {
@@ -120,7 +120,7 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
   const shareImage = async () => {
     if (!ready) return;
     try {
-      await navigator.share({ files: [ready.file], text: `${text} ${link('share')}` });
+      await navigator.share({ files: [ready.file], text: `${text} ${link}` });
     } catch (err) {
       if ((err as DOMException).name !== 'AbortError') setMessage("Sharing didn't work here. Use Download instead.");
     }
@@ -154,7 +154,7 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
     ? <a className={BUTTON} href={ready.url} download={ready.file.name}>Download</a>
     : <button className={BUTTON} disabled>Download</button>;
   const copyCaption = canCopyText() && offer && (
-    <button className={BUTTON} onClick={() => copyText(`${text} ${link('copy')}`, 'Caption copied.')}>Copy caption</button>
+    <button className={BUTTON} onClick={() => copyText(`${text} ${link}`, 'Caption copied.')}>Copy caption</button>
   );
 
   return (
@@ -216,12 +216,12 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
                   <div className="space-y-3">
                     {canCopyImage() && <button className={`${PRIMARY} w-full`} disabled={!ready} onClick={copyImage}>Copy image</button>}
                     <div className="grid grid-cols-2 gap-2">
-                      <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={xUrl(text, link('x'))}>Post on X</a>
-                      <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={facebookUrl(link('facebook'))}>Facebook</a>
-                      <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={whatsappUrl(text, link('whatsapp'))}>WhatsApp</a>
+                      <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={xUrl(text, link)}>Post on X</a>
+                      <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={facebookUrl(link)}>Facebook</a>
+                      <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={whatsappUrl(text, link)}>WhatsApp</a>
                       {download}
                       {copyCaption}
-                      {canCopyText() && <button className={BUTTON} onClick={() => copyText(link('copy'), 'Link copied.')}>Copy link</button>}
+                      {canCopyText() && <button className={BUTTON} onClick={() => copyText(link, 'Link copied.')}>Copy link</button>}
                     </div>
                     <p className={HELP}>X: copy the image first, then paste it into the post.</p>
                     <p className={HELP}>Facebook doesn't allow pre-filled text. Copy the caption to paste it.</p>

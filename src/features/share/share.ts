@@ -1,7 +1,5 @@
 /** Captions, links and what this browser can do. */
-import { cardSlug, type CardModel } from './cardModel';
-
-export type Source = 'x' | 'facebook' | 'whatsapp' | 'share' | 'copy';
+import type { CardModel } from './cardModel';
 
 const LIMIT = 280;
 const LINK_LENGTH = 23; // X counts every link as 23 characters
@@ -33,9 +31,12 @@ export function siteUrl(): string {
   return ((import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin).replace(/\/+$/, '');
 }
 
-export function shareLink(base: string, model: CardModel, source: Source): string {
-  const query = new URLSearchParams({ utm_source: source, utm_medium: 'social', utm_campaign: cardSlug(model) });
-  return `${base}/?${query}${model.type === 'playlist' ? '#playlist' : ''}`;
+/**
+ * The plain site address (playlist cards jump to the playlist). No tracking tags: nothing on the
+ * site reads them, and they made shared links long in WhatsApp and elsewhere.
+ */
+export function shareLink(base: string, model: CardModel): string {
+  return `${base}/${model.type === 'playlist' ? '#playlist' : ''}`;
 }
 
 export const xUrl = (text: string, link: string) =>

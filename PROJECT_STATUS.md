@@ -10,6 +10,8 @@ _Last updated: 2026-12-08 · everything on `main`_
   - The qualifying card says "fastest in qualifying", never "pole": Jolpica's qualifying P1 is not
     the pole-sitter when there is a grid penalty (Las Vegas 2026).
   - Share dialog: phone share sheet; on desktop copy image, X, Facebook, WhatsApp, download.
+  - Shared links are the plain site address (`/`, or `/#playlist` for playlist cards), with no
+    `utm_` tags (8 Dec): nothing on the site reads them and they made links long in WhatsApp.
   - Playlist section after the hero, driven by `public/content/race-weeks.json` (empty for now).
     Music players load only after a tap. Hidden if the content file can't be loaded.
   - First playlist live: **"after the flag"**, an off-season entry (7 Dec 2026 - 8 Mar 2027),
