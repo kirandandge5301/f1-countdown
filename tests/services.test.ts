@@ -26,7 +26,7 @@ it('spotify strips ?si= and the language prefix', () => {
   expect(spotifyEmbed('https://open.spotify.com/track/abc123?si=zzz'))
     .toMatchObject({ src: 'https://open.spotify.com/embed/track/abc123', height: 80 });
   expect(spotifyEmbed('https://open.spotify.com/intl-de/playlist/abc'))
-    .toMatchObject({ src: 'https://open.spotify.com/embed/playlist/abc', height: 80 });
+    .toMatchObject({ src: 'https://open.spotify.com/embed/playlist/abc', height: 352 });
   expect(spotifyEmbed('https://example.com/track/abc')).toBeNull();
   expect(spotifyEmbed('not a link')).toBeNull();
 });
