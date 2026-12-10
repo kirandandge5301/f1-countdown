@@ -1,10 +1,14 @@
 # Project Status
 
-_Last updated: 2026-12-11 · link previews on branch `feature/link-previews` (not merged yet); everything else on `main`_
+_Last updated: 2026-12-11 · everything on `main`_
 
 ## Done
 
-- **Link previews (11 Dec 2026, branch `feature/link-previews`, not merged yet)**
+- **Circuit facts for every 2027 race (merged 11 Dec 2026)**
+  - All 24 races on the 2027 calendar now have circuit facts and insights
+    (`src/data/circuitInfo.ts`, `src/data/gp-insights.ts`); several older insights had wrong
+    facts and were corrected. Sources are listed in that session's notes to Kiran.
+- **Link previews (merged 11 Dec 2026)**
   - Pasting the site link (or `/#playlist`) into WhatsApp, X, iMessage or Facebook shows one
     site-wide picture, `public/og.png` (1200×630, 49 KB). It holds no dates, numbers or race names, so it
     can't go out of date.
@@ -217,9 +221,6 @@ once its contents are available: that file was not accessible when this was writ
 - **Playlist archive page.**
 - **Fan "my pick for pole" cards.**
 - **A privacy page** that mentions the Spotify and Apple Music embeds.
-- **Circuit facts and insights:** none for Barcelona, Las Vegas, Qatar and "Bahrain Grand Prix
-  in Malaysia", and the circuit-fact box exists for only 6 of 23 races
-  (`src/data/circuitInfo.ts`, `src/data/gp-insights.ts`, keyed by Jolpica race name). Content work.
 
 ## Needs a decision
 
