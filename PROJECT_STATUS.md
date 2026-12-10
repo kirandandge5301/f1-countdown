@@ -16,7 +16,8 @@ _Last updated: 2026-12-08 · everything on `main`_
     Music players load only after a tap. Hidden if the content file can't be loaded.
   - First playlist live: **"after the flag"**, an off-season entry (7 Dec 2026 - 8 Mar 2027),
     33 tracks matching the public Spotify playlist as Kiran edited it on 8 Dec, a public Spotify playlist
-    (`open.spotify.com/playlist/4aLI4eaq5J7Rkycc4EijYi`, made through the Spotify connector) and
+    (`open.spotify.com/playlist/7fOkZgO4V16kEfvoBGfjJs`, owned by the separate "gpcountdown" Spotify account
+    since 10 Dec so Kiran's personal name is not shown; Kiran's personal copy can be made private) and
     the cover `public/playlists/after-the-flag-tyre.jpg`. When the Spotify playlist changes, the track list in `race-weeks.json` must be updated to match.
   - Off weeks: the heading reads "Off-week playlist." ("Off-season playlist." when the next race is
     a round 1), with a "Next up" card that counts down to the next playlist by the second. The card also shows the off week's `offWeekMessage` from `race-weeks.json` (the hype line).
