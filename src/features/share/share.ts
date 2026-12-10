@@ -27,6 +27,17 @@ export function caption(model: CardModel, hashtag?: string): string {
   return short.length <= room ? short : join(`${main.slice(0, room - tags.length - 2)}…`, tags);
 }
 
+/** A short post for X: the card says the rest. e.g. "96 days to lights out 🏁 #BahrainGP" */
+export function xCaption(model: CardModel, hashtag?: string): string {
+  const raceTag = hashtag ?? (model.round ? raceHashtag(model.title) : '');
+  const main = {
+    countdown: `${model.summary} 🏁`,
+    qualifying: `Fastest in qualifying: ${model.summary}`,
+    playlist: `${model.summary} 🎧`,
+  }[model.type];
+  return [main, raceTag && raceTag.length <= 40 ? raceTag : '#F1'].join(' ');
+}
+
 export function siteUrl(): string {
   return ((import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin).replace(/\/+$/, '');
 }

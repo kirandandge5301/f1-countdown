@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { buildCountdownCard, buildPlaylistCard, buildQualifyingCard, type CardModel } from '@/features/share/cardModel';
-import { caption, facebookUrl, raceHashtag, shareLink, whatsappUrl, xUrl } from '@/features/share/share';
+import { caption, facebookUrl, raceHashtag, shareLink, whatsappUrl, xCaption, xUrl } from '@/features/share/share';
 import { qualifyingWindow } from '@/features/share/useQualifying';
 import { parseContent } from '@/features/playlist/content';
 import { parseQualifying } from '@/services/qualifying';
@@ -55,4 +55,12 @@ it('qualifying is offered from its end until race start + 3 h', () => {
   expect(round('2026-11-28T21:00:00Z')).toBe(22);
   expect(round('2026-11-29T18:59:00Z')).toBe(22);
   expect(round('2026-11-29T19:00:00Z')).toBeNull();
+});
+
+it('short X posts', () => {
+  expect(xCaption(qualifying)).toBe('Fastest in qualifying: Andrea Kimi Antonelli (Mercedes), 1:33.893 #LasVegasGP');
+  expect(xCaption(countdown())).toMatch(/ 🏁 #QatarGP$/);
+  expect(xCaption({ ...playlist, round: null })).toMatch(/is out 🎧 #F1$/);
+  // short enough to leave plenty of room for the link (X counts it as 23)
+  expect(xCaption(qualifying).length).toBeLessThan(120);
 });

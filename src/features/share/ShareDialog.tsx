@@ -10,7 +10,7 @@ import { getPlaylistState, raceNameFor } from '@/features/playlist/playlistState
 import { useCalendarInfo } from '@/features/playlist/useSiteNow';
 import { buildCountdownCard, buildPlaylistCard, buildQualifyingCard, cardFileName, type CardModel, type CardType, type Format } from './cardModel';
 import { renderPng } from './render';
-import { canCopyImage, canCopyText, canShareImage, caption, facebookUrl, shareLink, siteUrl, whatsappUrl, xUrl } from './share';
+import { canCopyImage, canCopyText, canShareImage, caption, facebookUrl, shareLink, siteUrl, whatsappUrl, xCaption, xUrl } from './share';
 import type { QualifyingResult } from './useQualifying';
 
 interface Props {
@@ -126,6 +126,33 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
     }
   };
 
+  const xText = offer ? xCaption(offer.model, offer.hashtag) : '';
+
+  /** Phone: the share menu with the card and the short X text; picking X opens a draft with both. */
+  const postOnXPhone = async () => {
+    if (!ready) return;
+    try {
+      await navigator.share({ files: [ready.file], text: `${xText} ${link}` });
+    } catch (err) {
+      if ((err as DOMException).name !== 'AbortError') setMessage("Sharing didn't work here. Use Download instead.");
+    }
+  };
+
+  /** Desktop: X can't take an image from a link, so copy the card first, then open the X draft. */
+  const postOnXDesktop = async () => {
+    let copied = false;
+    if (ready && canCopyImage()) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve<Blob>(ready.file) })]);
+        copied = true;
+      } catch {
+        // still open X; the text and link are in the draft
+      }
+    }
+    window.open(xUrl(xText, link), '_blank', 'noopener,noreferrer');
+    setMessage(copied ? 'Card copied. In the X draft, paste it (Ctrl+V / ⌘V) and post.' : 'X is open. Download the card to add it to your post.');
+  };
+
   const copyImage = async () => {
     if (!ready) return;
     try {
@@ -209,21 +236,26 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
                 {phone ? (
                   <div className="space-y-3">
                     <button className={`${PRIMARY} w-full`} disabled={!ready} onClick={shareImage}>Share image</button>
-                    <div className="grid grid-cols-2 gap-2">{copyCaption}{download}</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button className={BUTTON} disabled={!ready} onClick={postOnXPhone}>Post on X</button>
+                      {download}
+                      {copyCaption}
+                    </div>
+                    <p className={HELP}>Post on X: pick X in the menu. The card and a short post go into your draft.</p>
                     <p className={HELP}>Some apps drop the text when you share a picture. Copy the caption to paste it.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {canCopyImage() && <button className={`${PRIMARY} w-full`} disabled={!ready} onClick={copyImage}>Copy image</button>}
                     <div className="grid grid-cols-2 gap-2">
-                      <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={xUrl(text, link)}>Post on X</a>
+                      <button className={BUTTON} onClick={postOnXDesktop}>Post on X</button>
                       <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={facebookUrl(link)}>Facebook</a>
                       <a className={BUTTON} target="_blank" rel="noopener noreferrer" href={whatsappUrl(text, link)}>WhatsApp</a>
                       {download}
                       {copyCaption}
                       {canCopyText() && <button className={BUTTON} onClick={() => copyText(link, 'Link copied.')}>Copy link</button>}
                     </div>
-                    <p className={HELP}>X: copy the image first, then paste it into the post.</p>
+                    <p className={HELP}>Post on X copies the card and opens a short X draft: just paste the card in.</p>
                     <p className={HELP}>Facebook doesn't allow pre-filled text. Copy the caption to paste it.</p>
                   </div>
                 )}
