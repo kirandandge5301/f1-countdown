@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  Source for public/og.png (the picture shown when the site link is pasted into WhatsApp, X, iMessage, Facebook).
+  No dates, numbers or race names: this image never changes, so it must never go out of date.
+  To redraw it (Windows, from the project folder), see docs/link-preview/README.md.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&display=block" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    font-weight: 400;
+    src: url('../../public/fonts/InstrumentSerif-Italic.ttf');
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden;
+    background: #0A0A0A; color: #FFFFFF;
+    font-family: 'Inter Tight', Inter, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card { position: relative; box-sizing: border-box; width: 1200px; height: 630px; padding: 72px 88px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; background: #E10600; }
+  .name { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+  h1 {
+    margin: 64px 0 0; font-size: 104px; line-height: 0.98; font-weight: 800; letter-spacing: -0.035em;
+  }
+  .tagline {
+    margin-top: 22px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic;
+    font-size: 48px; color: #CFCFCF;
+  }
+  .foot {
+    position: absolute; left: 88px; right: 88px; bottom: 64px;
+    display: flex; align-items: center; gap: 28px;
+    font-size: 26px; font-weight: 500; color: #808080; letter-spacing: 0.01em;
+  }
+  .rule { width: 56px; height: 4px; background: #E10600; border-radius: 2px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand"><span class="dot"></span><span class="name">GPCountdown</span></div>
+    <h1>The next session,<br>counted down.</h1>
+    <div class="tagline">In your own time zone.</div>
+    <div class="foot"><span class="rule"></span><span>Countdown · Race calendar · Championship standings</span></div>
+  </div>
+</body>
+</html>
