@@ -1,7 +1,7 @@
 import fs from "fs"
 import path from "path"
 import react from "@vitejs/plugin-react"
-import { defineConfig, type Plugin } from "vite"
+import { defineConfig, loadEnv, type Plugin } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 
 const SAMPLE_MAX_BYTES = 5 * 1024 * 1024;
@@ -36,10 +36,25 @@ function sampleExport(): Plugin {
   };
 }
 
+const DEFAULT_SITE_URL = 'https://f1-countdown-pearl.vercel.app';
+
+/** Puts the site's full address into index.html's link-preview tags: apps need it written out in full. */
+function siteUrl(url: string): Plugin {
+  return {
+    name: 'site-url',
+    transformIndexHtml: html => html.replaceAll('__SITE_URL__', url),
+  };
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [inspectAttr(), react(), sampleExport()],
+  plugins: [
+    inspectAttr(),
+    react(),
+    sampleExport(),
+    siteUrl((loadEnv(mode, __dirname, 'VITE_').VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '')),
+  ],
   server: {
     port: 3000,
   },
@@ -48,4 +63,4 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-});
+}));

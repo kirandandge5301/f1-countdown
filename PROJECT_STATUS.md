@@ -1,8 +1,20 @@
 # Project Status
 
-_Last updated: 2026-12-11 · everything on `main`_
+_Last updated: 2026-12-11 · link previews on branch `feature/link-previews` (not merged yet); everything else on `main`_
 
 ## Done
+
+- **Link previews (11 Dec 2026, branch `feature/link-previews`, not merged yet)**
+  - Pasting the site link (or `/#playlist`) into WhatsApp, X, iMessage or Facebook shows one
+    site-wide picture, `public/og.png` (1200×630, 49 KB). It holds no dates, numbers or race names, so it
+    can't go out of date.
+  - `index.html`: `og:url`, `og:image` (with size, type and alt text) and `twitter:card` =
+    `summary_large_image`. The full address comes from `VITE_SITE_URL` if set, else
+    `https://f1-countdown-pearl.vercel.app` (`siteUrl` in `vite.config.ts`). A custom domain only
+    needs `VITE_SITE_URL` set in Vercel.
+  - Home-screen icon: `public/apple-touch-icon.png` (the red dot on black, 180×180).
+  - Source pages and the redraw command: `docs/link-preview/`.
+  - Still open: check the live link in Facebook's Sharing Debugger and on a phone after merging.
 
 - **Off-season batch (merged 11 Dec 2026)**
   - **Post on X:** phone opens the share menu with the card and a short X post (pick X: both go
@@ -208,8 +220,6 @@ once its contents are available: that file was not accessible when this was writ
 - **Circuit facts and insights:** none for Barcelona, Las Vegas, Qatar and "Bahrain Grand Prix
   in Malaysia", and the circuit-fact box exists for only 6 of 23 races
   (`src/data/circuitInfo.ts`, `src/data/gp-insights.ts`, keyed by Jolpica race name). Content work.
-- **Share previews:** add `og:image` and `og:url`, and a PNG / home-screen icon, once the final
-  domain exists.
 
 ## Needs a decision
 
