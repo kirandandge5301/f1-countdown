@@ -1,8 +1,24 @@
 # Project Status
 
-_Last updated: 2026-12-08 · everything on `main`_
+_Last updated: 2026-12-11 · everything on `main`_
 
 ## Done
+
+- **Off-season batch (merged 11 Dec 2026)**
+  - **Post on X:** phone opens the share menu with the card and a short X post (pick X: both go
+    into the draft); desktop copies the card and opens a short X draft to paste it into. Short X
+    text from `xCaption`, e.g. "96 days to lights out 🏁 #BahrainGP". X can't take an image
+    from a link, so a fully automatic image attach on desktop is not possible.
+  - **Hero counts to lights out** (the race start), labelled "to lights out", with "Next:
+    Practice 1 in ..." underneath (`src/sections/NextRaceSection.tsx`).
+  - **Deleted:** the unused shadcn/ui kit (52 files; `src/components/ui/dialog.tsx` stays, the
+    share dialog uses it), the 48 local sample images (the 6 in git stay), and the GitHub
+    branches `experimental`, `feature/premium-social-sharing` (10 old June commits each, never
+    merged; tip `85db920` if ever needed) and `feature/share-cards` (fully merged).
+  - **Playlist:** after the flag plays from the separate "gpcountdown" Spotify account (owner name
+    no longer Kiran's), full Spotify player with the song list, tyre cover on Spotify too.
+  - **2027 calendar:** checked against F1's announcement (24 races, Bahrain 14 Mar, Abu Dhabi
+    12 Dec). Still served from OpenF1 until Jolpica publishes 2027 (see Needs a decision).
 
 - **Share cards and race-week playlist (merged 8 Dec 2026)**
   - Share cards drawn in the browser: countdown, fastest in qualifying, playlist out now; Story and
@@ -197,27 +213,19 @@ once its contents are available: that file was not accessible when this was writ
 
 ## Needs a decision
 
-- **Phone test of sharing** (`docs/share-cards/BRIEF.md`, section 13) was skipped before merging;
-  try it on the live site (Instagram Story, X, WhatsApp, Copy caption, Play on Spotify).
+- **Phone test of sharing:** Instagram Story and Spotify Play confirmed on Kiran's phone (10 Dec).
+  X (new Post on X) and WhatsApp not yet confirmed on a phone.
 - **Playlist cover rights.** The cover is a Pirelli tyre photo found online and shows the Pirelli
-  and P ZERO logos (Kiran's call, 8 Dec). If a takedown request comes, swap `cover` in
-  `public/content/race-weeks.json`.
-- **Spotify playlist order and cover:** the public playlist plays in Spotify's shuffled order
-  (Another Life first) and showed Spotify's purple art on 8 Dec. Reorder it in the Spotify app;
-  the site needs no change.
-- **Sample card images** in `docs/share-cards/samples/` (54 files, not committed): keep a few in git?
+  and P ZERO logos (Kiran's call, 8 Dec); it is also the cover of the gpcountdown Spotify
+  playlist. If a takedown request comes, swap `cover` in `public/content/race-weeks.json` and
+  the Spotify cover.
 - **OpenF1 as a fallback calendar.** Jolpica is the source of the race list. Only when Jolpica
   has no calendar for a season (2027 today, until it publishes) or is down, the page falls back
   to OpenF1's own list, with rounds numbered by date. This keeps the off-season countdown
   working, but it is an exception to "OpenF1 is for session times only". Removing it means the
   page says "2027 calendar coming soon" from 7 Dec until Jolpica has the season.
-  Recommendation: keep it until Jolpica publishes 2027, then remove it.
-- **Off-season countdown target:** the hero counts to the next session (e.g. Practice 1), not the
-  race itself. Confirm which is wanted.
-- **Two older GitHub branches** (`experimental`, `feature/premium-social-sharing`) each have 10
-  commits that are not in `main` (last touched 9 Jun). Keep or delete?
-- **The unused shadcn/ui kit** (53 files in `src/components/ui`, none used by the app). Delete
-  it, or start using it? Its style lint rules are switched off meanwhile.
+  Decided (11 Dec): keep it until Jolpica publishes 2027, then remove it. Checked 11 Dec: Jolpica
+  has 0 races for 2027; the OpenF1 list matches F1's announced 2027 calendar.
 - **Domain:** `gpcountdown.com` does not resolve yet; the live site is
   `f1-countdown-pearl.vercel.app`.
 
