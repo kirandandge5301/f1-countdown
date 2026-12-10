@@ -37,6 +37,12 @@ export default function NextRaceSection() {
   const liveSession = nextRace?.liveSession;
   const allSessions = nextRace?.allSessions || [];
   const nextSessionTime = nextSession ? new Date(nextSession.date_start) : null;
+  // The hero counts to lights out (the race start), like the share cards; the next session is shown below
+  const raceSession = allSessions.find(s => s.session_name === 'Race');
+  const raceTime = raceSession ? new Date(raceSession.date_start) : null;
+  const toLightsOut = !!raceTime && raceTime.getTime() > now.getTime();
+  const heroTime = toLightsOut ? raceTime : nextSessionTime;
+  const showNextSession = toLightsOut && !!nextSession && nextSession.session_name !== 'Race';
 
   // Times taken from Jolpica's schedule because OpenF1 has no sessions for this weekend yet
   const isProvisional = heroState?.kind === 'race' && heroState.provisional;
@@ -46,9 +52,9 @@ export default function NextRaceSection() {
         timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric'
       })
     : null;
-  const provisionalLabel = nextSession
-    ? `${nextSession.session_name === 'Race' ? 'Race start' : getSessionDisplayName(nextSession)} · times confirmed closer to the date`
-    : '';
+  const provisionalLabel = toLightsOut || nextSession?.session_name === 'Race'
+    ? 'Race start · times confirmed closer to the date'
+    : nextSession ? `${getSessionDisplayName(nextSession)} · times confirmed closer to the date` : '';
 
   const circuitInfo = race ? CIRCUIT_INFO[race.meeting.meeting_name] : null;
 
@@ -152,7 +158,18 @@ export default function NextRaceSection() {
               </p>
             ) : (
               <div className="mb-12 md:mb-16 flex flex-col items-center">
-                <CountdownDisplay targetTime={nextSessionTime} size="hero" />
+                <CountdownDisplay targetTime={heroTime} size="hero" />
+                {toLightsOut && (
+                  <p className="mt-4 text-[11px] font-medium tracking-[0.2em] text-[var(--text-secondary)] uppercase">
+                    to lights out
+                  </p>
+                )}
+                {showNextSession && !isProvisional && (
+                  <p className="mt-3 text-sm text-[var(--text-secondary)]">
+                    Next: {getSessionDisplayName(nextSession!)} in{' '}
+                    <CountdownDisplay targetTime={nextSessionTime} size="mini" />
+                  </p>
+                )}
                 {isProvisional && (
                   <p className="mt-6 text-sm text-[var(--text-secondary)]">
                     {provisionalLabel}
