@@ -27,13 +27,12 @@ export default defineConfig([
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
-    // shadcn/ui kit: none of these 53 files are used by the app yet. They follow the kit's own
-    // conventions (components and style variants exported together, Math.random in a skeleton),
-    // so the style rules are off here instead of editing generated code.
+    // shadcn/ui: only `dialog.tsx` is left (the share dialog uses it; the rest of the kit was
+    // deleted on 11 Dec 2026). It is generated code that exports several components together,
+    // so this hot-reload rule is off for it rather than editing the generated file.
     files: ['src/components/ui/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',
-      'react-hooks/purity': 'off',
     },
   },
 ])
