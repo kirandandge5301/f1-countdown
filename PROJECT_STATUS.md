@@ -20,8 +20,9 @@ _Last updated: 2026-12-08 · everything on `main`_
     the cover `public/playlists/after-the-flag-tyre.jpg`. When the Spotify playlist changes, the track list in `race-weeks.json` must be updated to match.
   - Off weeks: the heading reads "Off-week playlist." ("Off-season playlist." when the next race is
     a round 1), with a "Next up" card that counts down to the next playlist by the second. The card also shows the off week's `offWeekMessage` from `race-weeks.json` (the hype line).
-  - Track lists are columns of five that run sideways (no long vertical list); music players are
-    the slim versions with no scrolling list inside.
+  - Track lists are columns of five that run sideways (no long vertical list). Players: Spotify
+    uses its one-line player (80 px; at 152 px a phone-width player hid its play button, fixed
+    10 Dec), Apple Music its compact one (175 px).
   - Card Studio at `/?studio` (unlisted, watermarked, no download or share).
   - The hero tagline comes from the week's entry; otherwise it stays "The roar is coming.", which is
     written in `src/sections/NextRaceSection.tsx`.

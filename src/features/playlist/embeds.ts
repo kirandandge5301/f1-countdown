@@ -22,7 +22,7 @@ export function spotifyEmbed(link: string): Embed | null {
   if (!m) return null;
   return {
     src: `https://open.spotify.com/embed/${m[1]}/${m[2]}`, // drops ?si= and friends
-    height: 152, // compact player: no scrolling list inside
+    height: 80, // the one-line player: at 152 px a phone-width player hides its play button
     allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
   };
 }
