@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type RefObject } from 'react';
+import { useState, useEffect } from 'react';
 
 interface UseIntersectionObserverOptions {
   threshold?: number;
@@ -6,24 +6,24 @@ interface UseIntersectionObserverOptions {
   once?: boolean;
 }
 
+/**
+ * Whether an element is on screen. Put the returned ref on the element. It also works for
+ * an element that only appears later (after the data has loaded), not just on the first render.
+ */
 export function useIntersectionObserver<T extends HTMLElement>(
   options: UseIntersectionObserverOptions = {}
-): [RefObject<T | null>, boolean] {
+): [(element: T | null) => void, boolean] {
   const { threshold = 0.15, rootMargin = '0px', once = true } = options;
-  const ref = useRef<T | null>(null);
+  const [element, setElement] = useState<T | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
+    if (!element || (once && isVisible)) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          if (once) {
-            observer.unobserve(element);
-          }
         } else if (!once) {
           setIsVisible(false);
         }
@@ -33,7 +33,7 @@ export function useIntersectionObserver<T extends HTMLElement>(
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [threshold, rootMargin, once]);
+  }, [element, threshold, rootMargin, once, isVisible]);
 
-  return [ref, isVisible];
+  return [setElement, isVisible];
 }

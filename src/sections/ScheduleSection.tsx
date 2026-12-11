@@ -4,6 +4,7 @@ import ExpandableRaceCard from '@/components/ExpandableRaceCard';
 import CalendarErrorCard from '@/components/CalendarErrorCard';
 import StaleCalendarNotice from '@/components/StaleCalendarNotice';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { REVEAL_TRIGGER } from '@/lib/motion';
 import type { RaceWeekend, Session } from '@/services/openf1';
 
 export default function ScheduleSection() {
@@ -20,7 +21,8 @@ export default function ScheduleSection() {
     loading: initialLoading
   } = useData();
   const loading = initialLoading || calendarLoading;
-  const [sectionRef, isVisible] = useIntersectionObserver<HTMLElement>({ threshold: 0.1 });
+  // The cards reveal when the list itself comes on screen
+  const [listRef, isVisible] = useIntersectionObserver<HTMLDivElement>(REVEAL_TRIGGER);
 
   const now = new Date();
   const nextRaceIndex = raceWeekends.findIndex((raceWeekend: RaceWeekend) =>
@@ -29,7 +31,6 @@ export default function ScheduleSection() {
 
   return (
     <section
-      ref={sectionRef}
       id="schedule"
       className="px-[clamp(20px,5vw,64px)] py-[clamp(60px,10vh,120px)]"
     >
@@ -71,7 +72,7 @@ export default function ScheduleSection() {
             The {activeSeason} calendar hasn't been published yet.
           </p>
         ) : (
-          <div className="space-y-4">
+          <div ref={listRef} className="space-y-4">
             {raceWeekends.map((race: RaceWeekend, i: number) => {
               const isNext = i === nextRaceIndex;
 
@@ -81,7 +82,7 @@ export default function ScheduleSection() {
                   race={race}
                   isNext={isNext}
                   isVisible={isVisible}
-                  delay={i * 50}
+                  revealOrder={i}
                   timezone={timezone}
                 />
               );

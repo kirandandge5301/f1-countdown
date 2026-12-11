@@ -94,61 +94,242 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ===== ANIMATIONS ===== */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ===== MOTION =====
+   All timing lives here. Only transform and opacity are animated, so nothing on the page
+   is pushed around while it moves and the browser can run it smoothly. */
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 300ms;
+  --motion-slow: 500ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1); /* the one ease-out curve */
+  --motion-stagger: 60ms;
+  --motion-pulse-time: 1.4s;  /* one NEXT-badge pulse (it plays 3 times at most) */
+  --motion-breathe-time: 6s;  /* one breath of the glow behind the countdown */
+
+  /* How far things move. The reduced-motion rule below switches these to "no movement",
+     so the same animations play as simple fades. */
+  --motion-rise: 8px;        /* scroll reveals and the hero entrance */
+  --motion-roll: 100%;       /* countdown digits */
+  --motion-draw: 0;          /* underlines start at this width (scaleX) */
+  --motion-pulse: 1.35;      /* the NEXT badge's halo grows to this size */
+  --motion-ambient: running; /* the breathing glow */
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@keyframes motion-rise {
+  from { opacity: 0; transform: translateY(var(--motion-rise)); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes motion-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes motion-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes motion-roll-in {
+  from { opacity: 0; transform: translateY(var(--motion-roll)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-roll-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(calc(var(--motion-roll) * -1)); }
+}
+
+@keyframes motion-draw {
+  from { opacity: 0; transform: scaleX(var(--motion-draw)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-pulse {
+  from { opacity: 0.45; transform: none; }
+  to { opacity: 0; transform: scale(var(--motion-pulse)); }
+}
+
+@keyframes motion-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Scroll reveals (one shared class) and the hero entrance: hidden until shown, then a fade
+   and an 8px rise, each element after its place in the stagger (at most 5 steps, so a long
+   list never keeps anyone waiting). They play once. */
+.reveal:not([data-shown]) {
   opacity: 0;
 }
 
-.animate-fade-in {
-  animation: fadeIn 400ms ease-out forwards;
-  opacity: 0;
+.reveal[data-shown],
+[data-hero-entrance] .hero-enter {
+  animation: motion-rise var(--motion-base) var(--motion-ease) backwards;
+  animation-delay: calc(min(var(--reveal-i, 0), 5) * var(--motion-stagger));
 }
 
-.animate-slide-up {
-  animation: slideUp 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0;
+/* The short red rule under the race title; on the first load it draws in from the left */
+.hero-title-rule {
+  position: relative;
 }
 
-/* ===== REDUCED MOTION ===== */
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up,
-  .animate-fade-in,
-  .animate-slide-up {
-    animation: none;
+.hero-title-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 48px;
+  height: 2px;
+  margin-left: -24px;
+  border-radius: 1px;
+  background: var(--accent-red);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .hero-title-rule::after {
+    left: 0;
+    margin-left: 0;
+  }
+}
+
+[data-hero-entrance] .hero-title-rule::after {
+  animation: motion-draw var(--motion-slow) var(--motion-ease) var(--motion-stagger) backwards;
+}
+
+/* Swapping content in place (standings tabs, broadcaster cards, a schedule card's sessions) */
+.motion-fade-in {
+  animation: motion-fade var(--motion-base) var(--motion-ease) backwards;
+}
+
+.motion-fade-out {
+  opacity: 0;
+  animation: motion-fade-out var(--motion-fast) var(--motion-ease);
+}
+
+/* Countdown digits: fixed-width cells. A changed digit rolls up (the old one leaves upward,
+   the new one arrives from below); the cell never changes size, so nothing around it moves. */
+.countdown-digit {
+  position: relative;
+  display: block;
+  width: calc(1ch - 0.04em); /* one tabular digit, with the countdown's -0.04em tracking */
+  overflow: hidden;
+  text-align: center;
+}
+
+.countdown-digit > span {
+  display: block;
+}
+
+.countdown-digit-in {
+  animation: motion-roll-in var(--motion-slow) var(--motion-ease) backwards;
+}
+
+.countdown-digit-out {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: motion-roll-out var(--motion-slow) var(--motion-ease);
+}
+
+/* NEXT badges: a soft ring that grows out of the badge and fades, 3 times at most, once the
+   badge is on screen (and not before its card has faded in). The ring's glow is a static
+   shadow; only its size and opacity change. */
+.motion-pulse {
+  position: relative;
+}
+
+.motion-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--accent-red), 0 0 10px 2px var(--accent-red);
+  opacity: 0;
+  pointer-events: none;
+  animation: motion-pulse var(--motion-pulse-time) var(--motion-ease) var(--motion-slow) 3;
+}
+
+.reveal:not([data-shown]) .motion-pulse::after {
+  animation: none;
+}
+
+/* The glow behind the countdown: a soft gradient (no blur filter) that slowly breathes */
+.motion-breathe {
+  animation: motion-breathe var(--motion-breathe-time) ease-in-out infinite;
+  animation-play-state: var(--motion-ambient);
+}
+
+/* Nav: an underline slides in from the left on hover (real hover only, so a tap on a touch
+   screen doesn't leave one stuck) and on keyboard focus. The section being read keeps a red
+   one, drawn separately so it stays red while it slides away to the next section. */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::before,
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 1px;
+  opacity: 0;
+  transform: scaleX(var(--motion-draw));
+  transform-origin: left;
+  transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
+  pointer-events: none;
+}
+
+.nav-link::before {
+  background: var(--accent-red);
+}
+
+.nav-link::after {
+  background: currentColor;
+}
+
+.nav-link[aria-current]::before {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .nav-link:not([aria-current]):hover::after {
     opacity: 1;
     transform: none;
+  }
+}
+
+.nav-link:not([aria-current]):focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* Standings: P1 to P3 get a faint tint of their medal colour */
+.podium {
+  border-color: color-mix(in srgb, var(--podium) 35%, var(--border-subtle));
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--podium) 9%, transparent), transparent 60%);
+}
+
+/* ===== REDUCED MOTION =====
+   One rule for the whole site: nothing moves, simple fades stay. The animations above take
+   their distances from these variables, so rises, rolls, draws and pulses become fades. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-rise: 0px;
+    --motion-roll: 0%;
+    --motion-draw: 1;
+    --motion-pulse: 1;
+    --motion-ambient: paused;
+  }
+
+  /* Small turns and lifts (chevrons, a card's hover lift) happen at once instead of moving */
+  .transition-transform {
+    transition-duration: 0s;
   }
 }
 

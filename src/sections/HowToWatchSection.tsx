@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { BROADCASTERS, COUNTRY_OPTIONS } from '@/data/broadcasters';
 import BroadcastCard from '@/components/BroadcastCard';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { REVEAL_TRIGGER, revealOrder } from '@/lib/motion';
 
 export default function HowToWatchSection() {
   const [selectedCountry, setSelectedCountry] = useState('IN');
-  const [sectionRef, isVisible] = useIntersectionObserver<HTMLElement>({ threshold: 0.15 });
+  // The cards, the region picker and the region's cards reveal in turn when the cards come on screen
+  const [cardsRef, isVisible] = useIntersectionObserver<HTMLDivElement>(REVEAL_TRIGGER);
 
   const countryData = BROADCASTERS[selectedCountry];
   const primary = countryData?.primary;
@@ -13,7 +15,6 @@ export default function HowToWatchSection() {
 
   return (
     <section
-      ref={sectionRef}
       id="how-to-watch"
       className="px-[clamp(20px,5vw,64px)] py-[clamp(60px,10vh,120px)]"
     >
@@ -37,7 +38,12 @@ export default function HowToWatchSection() {
         </p>
 
         {/* Default Cards (F1 TV + Sky Sports) */}
-        <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
+        <div
+          ref={cardsRef}
+          className="reveal grid grid-cols-1 md:grid-cols-2 gap-6 mb-10"
+          data-shown={isVisible || undefined}
+          style={revealOrder(0)}
+        >
           <BroadcastCard
             variant="red"
             badge="WORLDWIDE · OFFICIAL"
@@ -55,7 +61,7 @@ export default function HowToWatchSection() {
         </div>
 
         {/* Country Selector */}
-        <div className={`mb-8 ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`} style={{ animationDelay: '200ms' }}>
+        <div className="reveal mb-8" data-shown={isVisible || undefined} style={revealOrder(1)}>
           <p className="text-xs text-[var(--text-tertiary)] mb-3">Select your region:</p>
           <div className="flex flex-wrap gap-2">
             {COUNTRY_OPTIONS.map(country => (
@@ -77,21 +83,24 @@ export default function HowToWatchSection() {
 
         {/* Dynamic Country Broadcast Cards */}
         {primary && secondary && (
-          <div key={selectedCountry} className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
-            <BroadcastCard
-              variant={primary.variant}
-              badge={primary.region}
-              title={primary.name + '.'}
-              description={primary.description}
-              href={primary.href}
-            />
-            <BroadcastCard
-              variant={secondary.variant}
-              badge={secondary.region}
-              title={secondary.name + '.'}
-              description={secondary.description}
-              href={secondary.href}
-            />
+          <div className="reveal" data-shown={isVisible || undefined} style={revealOrder(2)}>
+            {/* A new region's cards fade in */}
+            <div key={selectedCountry} className="grid grid-cols-1 md:grid-cols-2 gap-6 motion-fade-in">
+              <BroadcastCard
+                variant={primary.variant}
+                badge={primary.region}
+                title={primary.name + '.'}
+                description={primary.description}
+                href={primary.href}
+              />
+              <BroadcastCard
+                variant={secondary.variant}
+                badge={secondary.region}
+                title={secondary.name + '.'}
+                description={secondary.description}
+                href={secondary.href}
+              />
+            </div>
           </div>
         )}
       </div>

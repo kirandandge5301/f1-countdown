@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { useTimezone } from '@/context/TimezoneContext';
 import { useData } from '@/context/DataContext';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { REVEAL_TRIGGER, revealOrder } from '@/lib/motion';
 import CountdownDisplay from '@/components/CountdownDisplay';
 import SessionCard from '@/components/SessionCard';
 import RaceInsight from '@/components/RaceInsight';
@@ -30,7 +32,18 @@ export default function NextRaceSection() {
   const now = useSiteNow();
   const qualifying = useQualifying();
   const loading = initialLoading || calendarLoading;
-  const [sectionRef, isVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
+  // The insight cards and the session cards each reveal when they come on screen
+  const [insightsRef, insightsVisible] = useIntersectionObserver<HTMLDivElement>(REVEAL_TRIGGER);
+  const [sessionsRef, sessionsVisible] = useIntersectionObserver<HTMLDivElement>(REVEAL_TRIGGER);
+
+  // The hero's entrance (title, tagline, "to lights out", next session, in turn) plays on the
+  // first load only: not again after a retry or a switch to LIVE. It takes under 600ms.
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (entered || loading) return;
+    const id = setTimeout(() => setEntered(true), 1000);
+    return () => clearTimeout(id);
+  }, [entered, loading]);
 
   const race = nextRace?.race;
   const nextSession = nextRace?.nextSession;
@@ -58,18 +71,21 @@ export default function NextRaceSection() {
 
   const circuitInfo = race ? CIRCUIT_INFO[race.meeting.meeting_name] : null;
 
+  // The red glow behind the countdown: a soft gradient (no blur) that slowly breathes
+  const glow = (
+    <span
+      aria-hidden="true"
+      className="motion-breathe absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] -z-10 pointer-events-none"
+      style={{ background: 'var(--next-race-glow)' }}
+    />
+  );
+
   return (
     <section
-      ref={sectionRef}
       id="next-race"
+      data-hero-entrance={!entered || undefined}
       className="relative min-h-screen flex flex-col justify-center px-[clamp(20px,5vw,64px)] py-[clamp(60px,10vh,120px)] overflow-hidden"
     >
-      {/* Ambient red glow */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[40%] w-[600px] h-[400px] pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse at center, rgba(225,6,0,0.08) 0%, transparent 70%)' }}
-      />
-
       {/* Subtle grid background */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -103,7 +119,10 @@ export default function NextRaceSection() {
                 OFF-SEASON
               </span>
             </div>
-            <h1 className="text-[clamp(28px,6vw,48px)] font-semibold text-[var(--text-primary)] tracking-[-0.02em] leading-tight">
+            <h1
+              className="hero-enter text-[clamp(28px,6vw,48px)] font-semibold text-[var(--text-primary)] tracking-[-0.02em] leading-tight"
+              style={revealOrder(0)}
+            >
               {heroState.completedYear} season complete · {heroState.nextYear} calendar coming soon
             </h1>
           </div>
@@ -122,12 +141,18 @@ export default function NextRaceSection() {
               </span>
             </div>
 
-            {/* Race Name - Smaller on mobile */}
-            <h1 className="text-[clamp(28px,8vw,52px)] font-semibold text-[var(--text-primary)] tracking-[-0.02em] leading-tight mb-3 md:mb-4 text-center md:text-left">
+            {/* Race Name - Smaller on mobile, with a short red rule under it */}
+            <h1
+              className="hero-enter hero-title-rule text-[clamp(28px,8vw,52px)] font-semibold text-[var(--text-primary)] tracking-[-0.02em] leading-tight mb-3 md:mb-4 text-center md:text-left"
+              style={revealOrder(0)}
+            >
               {race.meeting.meeting_name}
             </h1>
 
-            <p className="text-[17px] md:text-xl font-medium text-[var(--text-secondary)] mb-10 md:mb-12 text-center md:text-left">
+            <p
+              className="hero-enter text-[17px] md:text-xl font-medium text-[var(--text-secondary)] mb-10 md:mb-12 text-center md:text-left"
+              style={revealOrder(1)}
+            >
               {activeWeek(content, now)?.tagline ?? 'The roar is coming.'}
             </p>
 
@@ -141,11 +166,12 @@ export default function NextRaceSection() {
                     LIVE NOW
                   </span>
                 </div>
-                <p className="text-[clamp(36px,8vw,72px)] font-semibold tracking-[-0.03em] leading-none text-[var(--text-primary)]">
+                <p className="relative text-[clamp(36px,8vw,72px)] font-semibold tracking-[-0.03em] leading-none text-[var(--text-primary)]">
+                  {glow}
                   {getSessionDisplayName(liveSession)}
                 </p>
                 {nextSession && (
-                  <p className="mt-6 text-sm text-[var(--text-secondary)]">
+                  <p className="hero-enter mt-6 text-sm text-[var(--text-secondary)]" style={revealOrder(3)}>
                     Next: {getSessionDisplayName(nextSession)} in{' '}
                     <CountdownDisplay targetTime={nextSessionTime} size="mini" />
                   </p>
@@ -158,20 +184,27 @@ export default function NextRaceSection() {
               </p>
             ) : (
               <div className="mb-12 md:mb-16 flex flex-col items-center">
-                <CountdownDisplay targetTime={heroTime} size="hero" />
+                {/* The numbers show at once, with no entrance */}
+                <div className="relative">
+                  {glow}
+                  <CountdownDisplay targetTime={heroTime} size="hero" />
+                </div>
                 {toLightsOut && (
-                  <p className="mt-4 text-[11px] font-medium tracking-[0.2em] text-[var(--text-secondary)] uppercase">
+                  <p
+                    className="hero-enter mt-4 text-[11px] font-medium tracking-[0.2em] text-[var(--text-secondary)] uppercase"
+                    style={revealOrder(2)}
+                  >
                     to lights out
                   </p>
                 )}
                 {showNextSession && !isProvisional && (
-                  <p className="mt-3 text-sm text-[var(--text-secondary)]">
+                  <p className="hero-enter mt-3 text-sm text-[var(--text-secondary)]" style={revealOrder(3)}>
                     Next: {getSessionDisplayName(nextSession!)} in{' '}
                     <CountdownDisplay targetTime={nextSessionTime} size="mini" />
                   </p>
                 )}
                 {isProvisional && (
-                  <p className="mt-6 text-sm text-[var(--text-secondary)]">
+                  <p className="hero-enter mt-6 text-sm text-[var(--text-secondary)]" style={revealOrder(3)}>
                     {provisionalLabel}
                   </p>
                 )}
@@ -197,12 +230,12 @@ export default function NextRaceSection() {
             )}
 
             {/* Race Insights */}
-            <div className="max-w-4xl mx-auto mb-12 px-2">
-              <RaceInsight race={race} isVisible={isVisible} />
+            <div ref={insightsRef} className="max-w-4xl mx-auto mb-12 px-2">
+              <RaceInsight race={race} isVisible={insightsVisible} />
             </div>
 
             {/* Session Cards */}
-            <div className="max-w-[800px] mx-auto space-y-3 px-2">
+            <div ref={sessionsRef} className="max-w-[800px] mx-auto space-y-3 px-2">
               {allSessions.map((session: Session, i: number) => (
                 <SessionCard
                   key={session.session_key || i}
@@ -211,7 +244,8 @@ export default function NextRaceSection() {
                   isActive={(liveSession ?? nextSession)?.session_key === session.session_key}
                   isLive={liveSession?.session_key === session.session_key}
                   hasSprint={race.isSprint}
-                  delay={100 * i}
+                  revealed={sessionsVisible}
+                  revealOrder={i}
                 />
               ))}
             </div>

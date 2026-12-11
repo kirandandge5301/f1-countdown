@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useCountdown } from '@/hooks/useCountdown';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { revealOrder as revealStyle } from '@/lib/motion';
 import { formatTimeInZone, formatShortDateInZone, buildTimezoneLabel } from '@/data/timezones';
 import type { RaceWeekend, Session } from '@/services/openf1';
 
@@ -8,7 +10,8 @@ interface ExpandableRaceCardProps {
   race: RaceWeekend;
   isNext: boolean;
   isVisible: boolean;
-  delay: number;
+  /** Place in the list's reveal stagger */
+  revealOrder: number;
   timezone: string;
 }
 
@@ -16,10 +19,12 @@ export default function ExpandableRaceCard({
   race,
   isNext,
   isVisible,
-  delay,
+  revealOrder,
   timezone,
 }: ExpandableRaceCardProps) {
   const [expanded, setExpanded] = useState(false);
+  // The NEXT badge pulses softly (3 times at most) once it is on screen
+  const [badgeRef, badgeSeen] = useIntersectionObserver<HTMLSpanElement>({ threshold: 1 });
 
   const now = new Date();
   // The Grand Prix itself ("Race"), not the Sprint (also type "Race" in OpenF1)
@@ -87,10 +92,11 @@ export default function ExpandableRaceCard({
 
   return (
     <div
-      className={`rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all overflow-hidden ${
+      className={`reveal rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all overflow-hidden ${
         isNext ? 'ring-1 ring-[#E10600]/30 bg-[rgba(225,6,0,0.03)]' : ''
-      } ${isVisible ? 'animate-fade-in-up' : 'opacity-0'}`}
-      style={{ animationDelay: `${delay}ms` }}
+      }`}
+      data-shown={isVisible || undefined}
+      style={revealStyle(revealOrder)}
     >
       {/* Header - Always visible */}
       <button
@@ -103,7 +109,10 @@ export default function ExpandableRaceCard({
               ROUND {String(race.round).padStart(2, '0')}
             </span>
             {isNext && (
-              <span className="text-[10px] font-medium tracking-widest bg-[#E10600] text-white px-3 py-1 rounded-full whitespace-nowrap">
+              <span
+                ref={badgeRef}
+                className={`text-[10px] font-medium tracking-widest bg-[#E10600] text-white px-3 py-1 rounded-full whitespace-nowrap ${badgeSeen ? 'motion-pulse' : ''}`}
+              >
                 NEXT
               </span>
             )}
@@ -138,7 +147,7 @@ export default function ExpandableRaceCard({
 
       {/* Sessions - Expandable */}
       {expanded && (
-        <div className="bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)] animate-in fade-in duration-300">
+        <div className="bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)] motion-fade-in">
           <div className="divide-y divide-[var(--border-subtle)]">
             {race.sessions.length === 0 && (
               <p className="py-3 px-4 text-sm text-[var(--text-secondary)]">

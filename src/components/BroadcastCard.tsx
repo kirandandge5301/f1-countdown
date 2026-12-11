@@ -16,7 +16,7 @@ export default function BroadcastCard({ variant, badge, title, description, href
   const label = title.replace(/\.$/, '').trim();
 
   const card = (
-    <div className={cardClasses} style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}>
+    <div className={cardClasses} style={{ transitionTimingFunction: 'var(--motion-ease)' }}>
       {/* Badge */}
       <div className={`flex items-center gap-1.5 text-[10px] font-medium tracking-[0.2em] uppercase ${isRed ? 'text-white/70' : 'text-[var(--text-tertiary)]'}`}>
         {isRed ? <Globe size={12} className="text-white/50" /> : <Tv size={12} className="text-[var(--text-tertiary)]" />}

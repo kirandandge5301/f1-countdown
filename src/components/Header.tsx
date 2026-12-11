@@ -31,24 +31,31 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // The active section: the one in a band from just under the header to 40% down the screen.
+  // A band, not a share of the section, so very tall sections (schedule, standings) count too.
   useEffect(() => {
     const sections = NAV_LINKS.map(l => l.href.slice(1));
-    const observers: IntersectionObserver[] = [];
+    const inBand = new Set<string>();
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) inBand.add(entry.target.id);
+          else inBand.delete(entry.target.id);
+        });
+        // Where two sections meet in the band, the lower one is the one being read
+        const current = [...sections].reverse().find(id => inBand.has(id));
+        if (current) setActiveSection(current);
+      },
+      { rootMargin: '-80px 0px -60% 0px' }
+    );
 
     sections.forEach(id => {
       const el = document.getElementById(id);
-      if (!el) return;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(id);
-        },
-        { threshold: 0.3, rootMargin: '-80px 0px 0px 0px' }
-      );
-      observer.observe(el);
-      observers.push(observer);
+      if (el) observer.observe(el);
     });
 
-    return () => observers.forEach(o => o.disconnect());
+    return () => observer.disconnect();
   }, [hasPlaylist]);
 
   useEffect(() => {
@@ -67,7 +74,9 @@ export default function Header() {
     const el = document.getElementById(id);
     if (el) {
       const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: 'smooth' });
+      // With reduced motion on, go straight there instead of scrolling smoothly
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   };
 
@@ -90,7 +99,8 @@ export default function Header() {
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                className={`text-sm transition-colors duration-200 capitalize ${
+                aria-current={activeSection === link.href.slice(1) ? 'true' : undefined}
+                className={`nav-link text-sm transition-colors duration-200 capitalize ${
                   activeSection === link.href.slice(1) ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -167,7 +177,8 @@ export default function Header() {
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                className="capitalize transition-colors hover:text-[#E10600]"
+                aria-current={activeSection === link.href.slice(1) ? 'true' : undefined}
+                className="nav-link capitalize transition-colors hover:text-[#E10600]"
               >
                 {link.label}
               </button>

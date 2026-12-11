@@ -4,6 +4,7 @@ import { TimezoneProvider } from '@/context/TimezoneContext';
 import { DataProvider } from '@/context/DataContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import Reveal from '@/components/Reveal';
 import NextRaceSection from '@/sections/NextRaceSection';
 import PlaylistSection from '@/features/playlist/PlaylistSection';
 import ScheduleSection from '@/sections/ScheduleSection';
@@ -29,7 +30,10 @@ function App() {
               ) : (
                 <>
                   <NextRaceSection />
-                  <PlaylistSection />
+                  {/* The playlist gets the shared scroll reveal and nothing more */}
+                  <Reveal>
+                    <PlaylistSection />
+                  </Reveal>
                   <ScheduleSection />
                   <HowToWatchSection />
                   <StandingsSection />
