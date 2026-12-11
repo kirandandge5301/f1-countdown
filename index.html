@@ -4,14 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>GPCountdown · F1 race countdown, schedule and standings</title>
+    <title>F1 Countdown, Race Schedule &amp; Standings · GPCountdown</title>
     <meta name="description" content="A live countdown to lights out at the next Formula 1 race, the full race calendar in your own time zone, and the current championship standings." />
+    <link rel="canonical" href="__SITE_URL__/" />
     <meta name="theme-color" content="#0A0A0A" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23E10600'/%3E%3C/svg%3E" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- Link previews. __SITE_URL__ is filled in at build time (siteUrl in vite.config.ts). -->
-    <meta property="og:title" content="GPCountdown · F1 race countdown, schedule and standings" />
+    <meta property="og:title" content="F1 Countdown, Race Schedule &amp; Standings · GPCountdown" />
     <meta property="og:description" content="A live countdown to lights out at the next Formula 1 race, the full race calendar in your own time zone, and the current championship standings." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GPCountdown" />
@@ -23,6 +24,18 @@
     <meta property="og:image:alt" content="GPCountdown: lights out, counted down, in your own time zone." />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- For search engines: what this site is (no live facts, so it never goes stale) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "GPCountdown",
+        "alternateName": "GP Countdown",
+        "url": "__SITE_URL__/",
+        "description": "A live countdown to lights out at the next Formula 1 race, the full race calendar in your own time zone, and the current championship standings."
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,6 +43,7 @@
 
   <body>
     <div id="root"></div>
+    <noscript>GPCountdown counts down to lights out at the next Formula 1 race, with the full race calendar in your own time zone and the current championship standings. Please turn on JavaScript to see it.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

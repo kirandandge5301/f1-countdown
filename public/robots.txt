@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# Card Studio (/?studio) is an unlisted preview tool, not a page for search
+Disallow: /*?studio
+
+Sitemap: https://gpcountdown.com/sitemap.xml
