@@ -4,6 +4,21 @@ _Last updated: 2026-12-12 · everything on `main` · live at https://gpcountdown
 
 ## Done
 
+- **Motion polish, phase 1 (committed 12 Dec 2026 on `feature/motion`, not merged yet)**
+  - All timings in one place (`src/index.css`): 150/300/500ms, one ease-out curve, 60ms stagger.
+    With "reduce motion" on, everything fades but nothing moves, and nav clicks jump instead of scrolling.
+  - Countdown digits roll up when they change (same width as before, nothing around them moves);
+    screen readers aren't told every second.
+  - Hero entrance on first load only (title, tagline, "to lights out", next session; under 0.6s); a
+    short red rule under the race title draws in; both NEXT badges pulse 3 times once on screen; the
+    red glow now sits behind the countdown and slowly breathes.
+  - Nav: underline on hover and keyboard focus; the section being read keeps a red underline (also in
+    the phone menu), now also for the tall Schedule and Standings sections, where it used to get stuck.
+  - One shared scroll reveal for all sections, played once (the playlist gets only this);
+    standings crossfade between Drivers and Constructors, with a faint medal tint for P1 to P3.
+  - Main bundle 330.6 → 332.6 kB (gzip 99.4 → 100.2 kB). No new libraries.
+  - Still open: Kiran's OK to push and merge `feature/motion`.
+
 - **Search basics and Google Search Console (12 Dec 2026)**
   - `public/robots.txt`, `public/sitemap.xml`, search title "F1 Countdown, Race Schedule & Standings ·
     GPCountdown", canonical link and schema.org WebSite data in `index.html`.
@@ -239,6 +254,9 @@ once its contents are available: that file was not accessible when this was writ
 - **Playlist archive page.**
 - **Fan "my pick for pole" cards.**
 - **A privacy page** that mentions the Spotify and Apple Music embeds.
+- **Share dialog and reduced motion:** the share dialog still zooms and slides in when "reduce
+  motion" is on (it comes from the dialog's own classes in the share feature).
+- **`tech-spec.md` animation table** still describes the animations from before the motion polish.
 
 ## Needs a decision
 
