@@ -36,7 +36,7 @@ function sampleExport(): Plugin {
   };
 }
 
-const DEFAULT_SITE_URL = 'https://f1-countdown-pearl.vercel.app';
+const DEFAULT_SITE_URL = 'https://gpcountdown.com';
 
 /** Puts the site's full address into index.html's link-preview tags: apps need it written out in full. */
 function siteUrl(url: string): Plugin {

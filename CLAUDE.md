@@ -9,7 +9,7 @@ Kiran, solo founder, not a professional developer. Explain important decisions i
 - Run `npm run build` before showing a diff. No new TypeScript errors.
 - After each approved task, update PROJECT_STATUS.md (what changed, what's still open).
 - Don't touch files outside the task. If something else needs changing, tell me instead.
-- End every reply with `npm run dev` → http://localhost:3000, the live site https://f1-countdown-pearl.vercel.app, and any preview link.
+- End every reply with `npm run dev` → http://localhost:3000, the live site https://gpcountdown.com, and any preview link.
 
 ## Data rules (non-negotiable)
 - Never show invented, hard-coded or stale data as live.

@@ -7,9 +7,10 @@ When someone pastes the site's link into WhatsApp, X, iMessage or Facebook, thos
 Both are drawn from the HTML files in this folder. The preview image holds no dates, numbers or race
 names on purpose: it never changes, so it can never go out of date.
 
-The link in the tags comes from `VITE_SITE_URL` when it is set, otherwise
-`https://f1-countdown-pearl.vercel.app` (see `siteUrl` in `vite.config.ts`). When a custom domain
-arrives, set `VITE_SITE_URL` in Vercel and redeploy: the tags follow.
+The link in the tags comes from `VITE_SITE_URL`, set to `https://gpcountdown.com` in
+`.env.production` (and the same default in `siteUrl` in `vite.config.ts`). The old
+`f1-countdown-pearl.vercel.app` and `www.gpcountdown.com` forward to it (308, set in Vercel → project
+→ Settings → Domains).
 
 ## Redrawing (Windows, Microsoft Edge, from the project folder)
 

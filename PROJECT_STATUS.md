@@ -1,8 +1,16 @@
 # Project Status
 
-_Last updated: 2026-12-11 · everything on `main`_
+_Last updated: 2026-12-12 · everything on `main` · live at https://gpcountdown.com_
 
 ## Done
+
+- **Domain gpcountdown.com (bought and connected 12 Dec 2026)**
+  - Bought by Kiran on Vercel ($11.90/yr, renews at the same price), connected to the
+    f1-countdown project. `www.gpcountdown.com` and the old `f1-countdown-pearl.vercel.app`
+    forward to it with a permanent (308) redirect, so links shared before still work.
+  - `.env.production` sets `VITE_SITE_URL=https://gpcountdown.com`: share links, X posts, link
+    previews (`og:url`, `og:image`) and the small address on share cards now say gpcountdown.com.
+  - Kiran turned on two-factor login for the Vercel account the same day.
 
 - **Circuit facts for every 2027 race (merged 11 Dec 2026)**
   - All 24 races on the 2027 calendar now have circuit facts and insights
@@ -13,9 +21,8 @@ _Last updated: 2026-12-11 · everything on `main`_
     site-wide picture, `public/og.png` (1200×630, 49 KB). It holds no dates, numbers or race names, so it
     can't go out of date.
   - `index.html`: `og:url`, `og:image` (with size, type and alt text) and `twitter:card` =
-    `summary_large_image`. The full address comes from `VITE_SITE_URL` if set, else
-    `https://f1-countdown-pearl.vercel.app` (`siteUrl` in `vite.config.ts`). A custom domain only
-    needs `VITE_SITE_URL` set in Vercel.
+    `summary_large_image`. The full address comes from `VITE_SITE_URL` (`.env.production`:
+    https://gpcountdown.com).
   - Home-screen icon: `public/apple-touch-icon.png` (the red dot on black, 180×180).
   - Source pages and the redraw command: `docs/link-preview/`.
   - Still open: check the live link in Facebook's Sharing Debugger and on a phone after merging.
@@ -216,6 +223,8 @@ once its contents are available: that file was not accessible when this was writ
 
 ## Later
 
+- **Visitor analytics:** decided 11 Dec to turn it on after launch / the first days of the season
+  (no date yet). Simplest option: Vercel Web Analytics (free tier, no cookie banner).
 - **Per-race preview image** for link previews (og:image from a server function).
 - **Animated countdown video.**
 - **Playlist archive page.**
@@ -237,8 +246,6 @@ once its contents are available: that file was not accessible when this was writ
   page says "2027 calendar coming soon" from 7 Dec until Jolpica has the season.
   Decided (11 Dec): keep it until Jolpica publishes 2027, then remove it. Checked 11 Dec: Jolpica
   has 0 races for 2027; the OpenF1 list matches F1's announced 2027 calendar.
-- **Domain:** `gpcountdown.com` does not resolve yet; the live site is
-  `f1-countdown-pearl.vercel.app`.
 
 ## Known open bugs
 

@@ -59,4 +59,4 @@ early is hidden on the page, but anyone can read it in the file.
 5. Commit to `main` as `content: …` (only those two paths).
 6. Push after approval.
 7. End with the links: `npm run dev` → http://localhost:3000, the live site
-   https://f1-countdown-pearl.vercel.app, and any preview link.
+   https://gpcountdown.com, and any preview link.
