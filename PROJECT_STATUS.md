@@ -4,6 +4,15 @@ _Last updated: 2026-12-12 · everything on `main` · live at https://gpcountdown
 
 ## Done
 
+- **Search basics and Google Search Console (12 Dec 2026)**
+  - `public/robots.txt`, `public/sitemap.xml`, search title "F1 Countdown, Race Schedule & Standings ·
+    GPCountdown", canonical link and schema.org WebSite data in `index.html`.
+  - Search Console: domain property gpcountdown.com on the GPCountdown Google account
+    (rayf1business@gmail.com), verified by a DNS TXT record in Vercel (keep it, or verification is lost);
+    sitemap submitted; indexing of the home page requested.
+  - The Vercel plugin in Claude now has lasting access to the team, so Vercel jobs no longer need a
+    browser login.
+
 - **Domain gpcountdown.com (bought and connected 12 Dec 2026)**
   - Bought by Kiran on Vercel ($11.90/yr, renews at the same price), connected to the
     f1-countdown project. `www.gpcountdown.com` and the old `f1-countdown-pearl.vercel.app`
