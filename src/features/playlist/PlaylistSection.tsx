@@ -272,7 +272,12 @@ export default function PlaylistSection() {
             <div className="space-y-4">
               <Cover playlist={state.playlist} />
               {/* Studio never shares anything */}
-              {!inStudio && <ShareButton label="Share" type="playlist" />}
+              {!inStudio && (
+                <div className="space-y-2">
+                  <ShareButton label="Share to Instagram & X" type="playlist" />
+                  <p className="text-xs text-[var(--text-secondary)]">A playlist card for your Story or feed</p>
+                </div>
+              )}
             </div>
             <div className="space-y-6 min-w-0">
               <p className="text-xl font-medium text-[var(--text-primary)]">

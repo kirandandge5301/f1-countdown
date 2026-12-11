@@ -212,9 +212,21 @@ export default function NextRaceSection() {
             )}
 
             {/* Share cards */}
-            <div className="flex flex-wrap justify-center gap-3 mb-12 md:mb-16">
-              <ShareButton label="Share" type={qualifying ? 'qualifying' : 'countdown'} qualifying={qualifying} />
-              {qualifying && <ShareButton label="Share qualifying" type="qualifying" qualifying={qualifying} />}
+            {/* After qualifying, that card leads and the countdown card sits beside it */}
+            <div className="flex flex-col items-center gap-3 mb-12 md:mb-16">
+              <div className="flex flex-wrap justify-center gap-3">
+                <ShareButton
+                  label="Share to Instagram & X"
+                  type={qualifying ? 'qualifying' : 'countdown'}
+                  qualifying={qualifying}
+                />
+                {qualifying && (
+                  <ShareButton label="Share the countdown" type="countdown" qualifying={qualifying} variant="secondary" />
+                )}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] text-center">
+                {qualifying ? 'Qualifying and countdown cards' : 'A countdown card'} for your Story or feed, ready in one tap
+              </p>
             </div>
 
             {/* Circuit Info */}

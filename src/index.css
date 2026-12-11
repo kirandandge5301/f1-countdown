@@ -309,6 +309,41 @@
   transform: none;
 }
 
+/* The main Share button: red, with a soft static glow and one light sweep across it shortly
+   after the page opens (it starts once the hero entrance is over) */
+.share-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 10px 30px -12px rgba(225, 6, 0, 0.65);
+  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
+}
+
+.share-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-100%);
+  pointer-events: none;
+  animation: share-sheen 900ms var(--motion-ease) 900ms 1 both;
+}
+
+@keyframes share-sheen {
+  to { transform: translateX(100%); }
+}
+
+@media (hover: hover) {
+  .share-cta:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.share-cta:active {
+  transform: scale(0.97);
+}
+
 /* Standings: P1 to P3 get a faint tint of their medal colour */
 .podium {
   border-color: color-mix(in srgb, var(--podium) 35%, var(--border-subtle));
@@ -328,8 +363,15 @@
   }
 
   /* Small turns and lifts (chevrons, a card's hover lift) happen at once instead of moving */
-  .transition-transform {
+  .transition-transform,
+  .share-cta {
     transition-duration: 0s;
+  }
+
+  /* No light sweep across the Share button */
+  .share-cta::after {
+    animation: none;
+    opacity: 0;
   }
 }
 
