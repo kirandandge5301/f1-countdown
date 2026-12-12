@@ -1,7 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    { "source": "/store", "destination": "/index.html" },
-    { "source": "/store/", "destination": "/index.html" }
-  ]
+  "redirects": [{ "source": "/store/", "destination": "/store", "permanent": true }],
+  "rewrites": [{ "source": "/store", "destination": "/index.html" }]
 }
