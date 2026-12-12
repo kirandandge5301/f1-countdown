@@ -1,8 +1,23 @@
 # Project Status
 
-_Last updated: 2026-12-12 · everything on `main` · live at https://gpcountdown.com_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · branch `fix/housekeeping` waits for Kiran's review_
 
 ## Done
+
+- **Housekeeping and 2027 broadcaster check (12 Dec 2026, branch `fix/housekeeping`, not merged)**
+  - Removed 39 packages nothing imported and the 2 Kimi build plugins (`kimi-plugin-inspect-react`,
+    `tw-animate-css`); dependencies 46 → 7. `package-lock.json` now installs from
+    registry.npmjs.org (it pointed at a mirror); `npm audit`: 20 issues → 0, without `--force`.
+    Main bundle 332.9 → 318.2 kB.
+  - `public/favicon.ico` added (red dot), so browsers stop asking for a missing file.
+  - Footer text now uses the secondary text colour: about 5.6:1 contrast (was about 1.9:1 in dark).
+  - Grey "Share the countdown" button no longer shrinks on press when "reduce motion" is on.
+  - Deleted unused template files: `src/pages/Home.tsx`, `src/App.css`, `src/hooks/use-mobile.ts`.
+  - Broadcasters rechecked for 2027 (`src/data/broadcasters.ts`, sources and date at the top):
+    US ESPN → Apple TV with F1 TV Premium; Canada DAZN → TSN (RDS stays); Brazil BandSports →
+    Globo; Japan DAZN → Fuji TV with F1 TV Pro; UK second card F1 TV Pro → Channel 4.
+  - Added `PROJECT_CONTEXT.md` (full project handoff for new Claude sessions).
+  - Jolpica still has 0 races for 2027 (checked 12 Dec), so the OpenF1 fallback calendar stays.
 
 - **Share button as a red call to action (12 Dec 2026, live)**
   - Hero and playlist: "Share to Instagram & X" in red (#E10600, hover #F21B12) with a soft glow and
@@ -262,9 +277,10 @@ once its contents are available: that file was not accessible when this was writ
 - **Playlist archive page.**
 - **Fan "my pick for pole" cards.**
 - **A privacy page** that mentions the Spotify and Apple Music embeds.
-- **Share dialog and reduced motion:** the share dialog still zooms and slides in when "reduce
-  motion" is on (it comes from the dialog's own classes in the share feature).
 - **`tech-spec.md` animation table** still describes the animations from before the motion polish.
+- **Broadcaster cards not confirmed by a source:** whether F1 TV Pro is sold in France, Germany and
+  Brazil, the India (FanCode) and Canada (TSN, RDS) deals after 2026, and the always-shown
+  "F1 TV Pro · WORLDWIDE" card (F1 TV is part of Apple TV in the US). Recheck before Bahrain.
 
 ## Needs a decision
 
@@ -280,7 +296,8 @@ once its contents are available: that file was not accessible when this was writ
   working, but it is an exception to "OpenF1 is for session times only". Removing it means the
   page says "2027 calendar coming soon" from 7 Dec until Jolpica has the season.
   Decided (11 Dec): keep it until Jolpica publishes 2027, then remove it. Checked 11 Dec: Jolpica
-  has 0 races for 2027; the OpenF1 list matches F1's announced 2027 calendar.
+  has 0 races for 2027; the OpenF1 list matches F1's announced 2027 calendar. Checked again 12 Dec:
+  still 0.
 
 ## Known open bugs
 
