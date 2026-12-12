@@ -16,7 +16,7 @@ interface Props {
 const PRIMARY =
   'share-cta px-8 py-4 rounded-2xl bg-[#E10600] hover:bg-[#F21B12] text-white text-[15px] font-semibold tracking-[-0.01em] flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E10600]';
 const SECONDARY =
-  'px-8 py-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] text-sm font-medium flex items-center gap-2 transition-all active:scale-95';
+  'px-8 py-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] text-sm font-medium flex items-center gap-2 transition-all active:scale-95 motion-reduce:active:scale-100';
 
 /** Opens the share dialog; its code is only downloaded on the first click. */
 export default function ShareButton({ label, type, qualifying = null, variant = 'primary' }: Props) {
