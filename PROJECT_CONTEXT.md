@@ -16,9 +16,10 @@ Key: **Verified** = checked directly in this audit (code, build, Vercel). **Repo
 > **Update 12 Dec 2026 (merged to `main` as PR #2, live):** priority 3, the lights-out reaction
 > game, is built as `src/features/lightsOut/` with a new `reaction` share card (see PROJECT_STATUS.md).
 >
-> **Update 12 Dec 2026 (branch `feature/store-watch-link`, not merged):** the app now has a second page,
-> `/store` ("Coming soon."), chosen in `src/App.tsx` by path with no router library; `vercel.json`
-> rewrites `/store` to `index.html`. How to watch is compacted, and `/#section` links land correctly.
+> **Update 12 Dec 2026 (PR #3):** the app now has three pages: home, `/store` ("Coming soon.") and
+> `/lights-out` (the reaction game, moved off the home page). `pageFor()` in `src/lib/routes.ts` picks
+> the page by path, with no router library; `vercel.json` rewrites both paths to `index.html`. Any new
+> page needs a rewrite there too. How to watch is compacted, and `/#section` links land correctly.
 
 ---
 

@@ -49,5 +49,5 @@ it('reaction card', () => {
 it('reaction captions and link', () => {
   expect(caption(card(231, null))).toBe('My lights-out reaction time: 0.231s. Can you beat it? #F1');
   expect(xCaption(card(231, null))).toBe('My lights-out reaction time: 0.231s 🚦 Can you beat it? #F1');
-  expect(shareLink('https://gpcountdown.com', card(231, null))).toBe('https://gpcountdown.com/#lights-out');
+  expect(shareLink('https://gpcountdown.com', card(231, null))).toBe('https://gpcountdown.com/lights-out');
 });

@@ -1,10 +1,18 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · branch `feature/store-watch-link` waits for Kiran's review_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · store page, game page and smaller How to watch merged as PR #3_
 
 ## Done
 
-- **Store page, smaller How to watch, game link fix (12 Dec 2026, branch `feature/store-watch-link`, not merged)**
+- **Game on its own page (12 Dec 2026, merged as PR #3)**
+  - Kiran asked for the game to leave the home page. It's now at `/lights-out`, with "game" in the
+    header nav (desktop and phone) before "store", and a link back to the countdown. The page has its
+    own title, description and canonical address, and is in the sitemap.
+  - The result card's share link is now `gpcountdown.com/lights-out`. Old `/#lights-out` links open
+    the game page without a reload (`movedAddress` in `src/lib/routes.ts`). `vercel.json` rewrites
+    `/lights-out` and sends `/lights-out/` to it. Tests 93 → 95.
+
+- **Store page, smaller How to watch, game link fix (12 Dec 2026, merged as PR #3)**
   - Store: its own page at `/store` (same tab), linked as "store" in the header nav on desktop and
     phone. It only says "Coming soon." with a link back; no products, prices or links out. Kept out of
     search (`noindex`) and not in the sitemap. `vercel.json` sends `/store` to the app so a direct

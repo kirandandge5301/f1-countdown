@@ -11,19 +11,23 @@ import ScheduleSection from '@/sections/ScheduleSection';
 import HowToWatchSection from '@/sections/HowToWatchSection';
 import StandingsSection from '@/sections/StandingsSection';
 import { useLandOnHash } from '@/hooks/useLandOnHash';
-import { isStorePage } from '@/lib/routes';
+import { pageFor, movedAddress } from '@/lib/routes';
 
 // Unlisted preview page for Kiran, at /?studio. Loaded only when asked for.
 const Studio = lazy(() => import('@/features/share/Studio'));
 const isStudio = new URLSearchParams(window.location.search).has('studio');
-// The lights-out game is its own chunk, so the rest of the page doesn't wait for it.
-const LightsOutSection = lazy(() => import('@/features/lightsOut/LightsOutSection'));
-// The store is its own page at /store, not a section of the home page.
+// The lights-out game and the store are pages of their own, each loaded only when opened.
+const GamePage = lazy(() => import('@/features/lightsOut/GamePage'));
 const StorePage = lazy(() => import('@/features/store/StorePage'));
+
+// Old share links (/#lights-out) open the game's own page, without a reload
+const moved = movedAddress(window.location.pathname, window.location.hash);
+if (moved) window.history.replaceState(null, '', moved);
+const page = pageFor();
 
 /** The home page: every section, in order. */
 function Home() {
-  // A link like /#lights-out lands on its section once the page has filled in
+  // A link like /#standings lands on its section once the page has filled in
   useLandOnHash();
   return (
     <>
@@ -35,11 +39,6 @@ function Home() {
       <ScheduleSection />
       <HowToWatchSection />
       <StandingsSection />
-      <Reveal>
-        <Suspense fallback={null}>
-          <LightsOutSection />
-        </Suspense>
-      </Reveal>
     </>
   );
 }
@@ -56,9 +55,13 @@ function App() {
                 <Suspense fallback={null}>
                   <Studio />
                 </Suspense>
-              ) : isStorePage() ? (
+              ) : page === 'store' ? (
                 <Suspense fallback={null}>
                   <StorePage />
+                </Suspense>
+              ) : page === 'game' ? (
+                <Suspense fallback={null}>
+                  <GamePage />
                 </Suspense>
               ) : (
                 <Home />

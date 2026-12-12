@@ -8,7 +8,7 @@ const FOLLOW_MS = 4000;
 
 /**
  * Lands a visit to /#section on that section. The browser can't do it alone here: some
- * sections (the lights-out game) appear only after their code loads, and the race data
+ * sections (the playlist) appear only after their content loads, and the race data
  * above them arrives later and pushes them down. So this waits for the section, scrolls
  * to it, and keeps it in place for a few seconds, unless the visitor scrolls first.
  */

@@ -30,7 +30,8 @@ function eventTime(e: { timeStamp: number }): number {
   return e.timeStamp > 0 && e.timeStamp <= now && now - e.timeStamp < 1000 ? e.timeStamp : now;
 }
 
-export default function LightsOutSection() {
+/** titleAs: an h1 on the game's own page, an h2 inside another page. */
+export default function LightsOutSection({ titleAs: Title = 'h2' }: { titleAs?: 'h1' | 'h2' } = {}) {
   const { timezone } = useTimezone();
   const [phase, setPhase] = useState<Phase>('idle');
   const [lit, setLit] = useState(0);
@@ -131,9 +132,9 @@ export default function LightsOutSection() {
     <section id="lights-out" className="px-[clamp(20px,5vw,64px)] py-[clamp(60px,10vh,120px)]">
       <div className="max-w-6xl mx-auto">
         <SectionLabel text="REACTION TEST" />
-        <h2 className="text-[clamp(36px,5vw,56px)] font-semibold text-[var(--text-primary)] tracking-[-0.02em] leading-tight mb-4">
+        <Title className="text-[clamp(36px,5vw,56px)] font-semibold text-[var(--text-primary)] tracking-[-0.02em] leading-tight mb-4">
           Lights out.
-        </h2>
+        </Title>
         <p className="text-base text-[var(--text-secondary)] mb-10">
           How fast are you off the line?
         </p>
