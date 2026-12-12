@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 import react from "@vitejs/plugin-react"
 import { defineConfig, loadEnv, type Plugin } from "vite"
+import { gamePageHtml } from "./src/lib/pageHead"
 
 const SAMPLE_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -45,20 +46,42 @@ function siteUrl(url: string): Plugin {
   };
 }
 
-// https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
-  base: './',
-  plugins: [
-    react(),
-    sampleExport(),
-    siteUrl((loadEnv(mode, __dirname, 'VITE_').VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '')),
-  ],
-  server: {
-    port: 3000,
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+/**
+ * Build only: writes dist/lights-out.html, the built index.html with the game page's own title,
+ * description, address and structured data, so link previews and crawlers see the game page.
+ * vercel.json serves it at /lights-out. The page's own code still sets the same tags.
+ */
+function gamePage(url: string): Plugin {
+  return {
+    name: 'game-page-html',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const index = bundle['index.html'];
+      if (!index || index.type !== 'asset') throw new Error('game page HTML: index.html was not built');
+      this.emitFile({ type: 'asset', fileName: 'lights-out.html', source: gamePageHtml(String(index.source), url) });
     },
-  },
-}));
+  };
+}
+
+// https://vite.dev/config/
+export default defineConfig(({ mode }) => {
+  const url = (loadEnv(mode, __dirname, 'VITE_').VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
+  return {
+    base: './',
+    plugins: [
+      react(),
+      sampleExport(),
+      siteUrl(url),
+      gamePage(url),
+    ],
+    server: {
+      port: 3000,
+    },
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+      },
+    },
+  };
+});
