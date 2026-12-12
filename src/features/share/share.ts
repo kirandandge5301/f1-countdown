@@ -18,6 +18,7 @@ export function caption(model: CardModel, hashtag?: string): string {
     countdown: `${model.title}: ${model.summary}.`,
     qualifying: `Fastest in qualifying at the ${model.title}: ${model.summary}.`,
     playlist: `${model.summary}.`,
+    reaction: `${model.summary}. Can you beat it?`,
   }[model.type];
   const room = LIMIT - LINK_LENGTH - 1;
   const join = (...p: Array<string | undefined>) => p.filter(Boolean).join(' ');
@@ -34,6 +35,7 @@ export function xCaption(model: CardModel, hashtag?: string): string {
     countdown: `${model.summary} 🏁`,
     qualifying: `Fastest in qualifying: ${model.summary}`,
     playlist: `${model.summary} 🎧`,
+    reaction: `${model.summary} 🚦 Can you beat it?`,
   }[model.type];
   return [main, raceTag && raceTag.length <= 40 ? raceTag : '#F1'].join(' ');
 }
@@ -42,12 +44,14 @@ export function siteUrl(): string {
   return ((import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin).replace(/\/+$/, '');
 }
 
+const ANCHOR: Partial<Record<CardModel['type'], string>> = { playlist: '#playlist', reaction: '#lights-out' };
+
 /**
- * The plain site address (playlist cards jump to the playlist). No tracking tags: nothing on the
+ * The plain site address (playlist cards jump to the playlist, reaction cards to the game). No tracking tags: nothing on the
  * site reads them, and they made shared links long in WhatsApp and elsewhere.
  */
 export function shareLink(base: string, model: CardModel): string {
-  return `${base}/${model.type === 'playlist' ? '#playlist' : ''}`;
+  return `${base}/${ANCHOR[model.type] ?? ''}`;
 }
 
 export const xUrl = (text: string, link: string) =>

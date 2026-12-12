@@ -45,7 +45,7 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
       {
         color: 'white',
         ratio: { story: 0.38, post: 0.36 },
-        ratioFor: { qualifying: { story: 0.4, post: 0.4 } },
+        ratioFor: { qualifying: { story: 0.4, post: 0.4 }, reaction: { story: 0.32, post: 0.32 } },
         top: ['kicker', 'title'], bottom: ['tagline', 'subject'],
       },
       { color: 'grey', ratio: { story: 0.62, post: 0.64 }, top: ['hero', 'caption'], bottom: ['details', 'stamp', 'wordmark'] },

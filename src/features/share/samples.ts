@@ -5,7 +5,7 @@ import seasonP1 from '../../../docs/share-cards/fixtures/qualifying-p1-2026.json
 import { buildWeekendsFromJolpica, type JolpicaRace } from '@/services/openf1';
 import { parseQualifying, parseSeasonFastest } from '@/services/qualifying';
 import type { LayoutId, Week } from '@/features/playlist/content';
-import { buildCountdownCard, buildPlaylistCard, buildQualifyingCard, type CardModel, type Format } from './cardModel';
+import { buildCountdownCard, buildPlaylistCard, buildQualifyingCard, buildReactionCard, type CardModel, type Format } from './cardModel';
 import { renderPng } from './render';
 
 const IST = 'Asia/Kolkata';
@@ -56,6 +56,8 @@ function cards(layout: LayoutId, cover: string): Array<[string, CardModel | null
     ['edge-malaysia-qualifying', buildQualifyingCard({ weekend: malaysia, season: 2026, rows, seasonList: seasonList!.map(x => x.round === 16 ? { ...x, driverId: 'antonelli' } : x) })],
     ['edge-saopaulo-none', count(20, '2026-11-07T18:30:00Z', undefined, { ...round(20), meeting: { ...round(20).meeting, meeting_name: 'São Paulo Grand Prix' } })],
     ['edge-tbc', count(22, '2026-11-26T01:38:00Z', undefined, tbc)],
+    ['reaction-best', buildReactionCard({ ms: 198, previousBest: 231, now: new Date('2026-12-12T10:00:00Z'), timezone: IST })],
+    ['reaction-first', buildReactionCard({ ms: 231, previousBest: null, now: new Date('2026-12-12T10:00:00Z'), timezone: IST })],
   ];
 }
 

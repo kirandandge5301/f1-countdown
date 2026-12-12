@@ -7,7 +7,7 @@ import type { LayoutId, Week } from '@/features/playlist/content';
 import { raceMoment } from '@/features/playlist/playlistState';
 import PlaylistSection from '@/features/playlist/PlaylistSection';
 import { NowContext } from '@/features/playlist/time';
-import { buildCountdownCard, buildPlaylistCard, buildQualifyingCard, type CardModel, type CardType, type Format } from './cardModel';
+import { buildCountdownCard, buildPlaylistCard, buildQualifyingCard, buildReactionCard, type CardModel, type CardType, type Format } from './cardModel';
 import { renderCard } from './render';
 import { defaultEntry } from './defaultEntry';
 
@@ -45,6 +45,9 @@ export default function Studio() {
   const [copied, setCopied] = useState('');
   const [quali, setQuali] = useState<{ round: number; rows: QualifyingRow[] | null; list: SeasonFastest[] | null } | null>(null);
   const [log, setLog] = useState<string[]>([]);
+  // Lights-out card: a sample time and best, previews only
+  const [reactionMs, setReactionMs] = useState(231);
+  const [reactionBest, setReactionBest] = useState('');
 
   useEffect(() => {
     const meta = document.createElement('meta');
@@ -88,6 +91,13 @@ export default function Studio() {
   const nowMs = now.getTime();
   const { model, problem } = useMemo((): { model: CardModel | null; problem: string } => {
     const siteUrl = import.meta.env.VITE_SITE_URL as string | undefined;
+    if (type === 'reaction') {
+      const best = reactionBest === '' ? null : Number(reactionBest);
+      return {
+        model: buildReactionCard({ ms: reactionMs, previousBest: Number.isFinite(best) ? best : null, now: new Date(nowMs), timezone, siteUrl }),
+        problem: '',
+      };
+    }
     if (!week) return { model: null, problem: calendarError ?? 'Loading the calendar…' };
     if (type === 'playlist') {
       return {
@@ -107,7 +117,7 @@ export default function Studio() {
       model: quali.rows && buildQualifyingCard({ weekend, season: activeSeason, rows: quali.rows, seasonList: quali.list, siteUrl }),
       problem: quali.rows ? 'Qualifying is not published yet for this round.' : "Qualifying couldn't be loaded.",
     };
-  }, [week, weekend, type, nowMs, timezone, totalRounds, layout, tagline, activeSeason, quali, calendarError]);
+  }, [week, weekend, type, nowMs, timezone, totalRounds, layout, tagline, activeSeason, quali, calendarError, reactionMs, reactionBest]);
 
   const copy = async () => {
     if (!week) return;
@@ -139,8 +149,19 @@ export default function Studio() {
                 <option value="countdown">Countdown</option>
                 <option value="qualifying">Fastest in qualifying</option>
                 <option value="playlist">Playlist out now</option>
+                <option value="reaction">Lights-out reaction</option>
               </select>
             </label>
+            {type === 'reaction' && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-xs text-[var(--text-secondary)]">Time (ms)
+                  <input type="number" min={0} max={9999} className={FIELD} value={reactionMs} onChange={e => setReactionMs(Number(e.target.value) || 0)} />
+                </label>
+                <label className="block text-xs text-[var(--text-secondary)]">Earlier best (ms)
+                  <input type="number" min={0} max={9999} className={FIELD} value={reactionBest} placeholder="none" onChange={e => setReactionBest(e.target.value)} />
+                </label>
+              </div>
+            )}
             <label className="block text-xs text-[var(--text-secondary)]">Layout
               <select className={FIELD} value={layout} onChange={e => setLayout(e.target.value as LayoutId)}>
                 {LAYOUT_OPTIONS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}

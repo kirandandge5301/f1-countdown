@@ -5,13 +5,16 @@ _Written for any future Claude session working on GPCountdown. Read this first, 
 
 Key: **Verified** = checked directly in this audit (code, build, Vercel). **Reported** = taken from repo docs or earlier chats, not re-checked.
 
-> **Update 12 Dec 2026 (branch `fix/housekeeping`, 3 commits on top of `e00e657`, not merged, not live):**
-> priority 1 and 2 below are done on that branch. Unused deps (39) and the Kimi plugins removed, lockfile
+> **Update 12 Dec 2026 (`fix/housekeeping` merged to `main` as PR #1, `44c9e2c`, live on gpcountdown.com):**
+> priority 1 and 2 below are done. Unused deps (39) and the Kimi plugins removed, lockfile
 > on registry.npmjs.org, `npm audit` 0, `/favicon.ico` added, footer contrast fixed, unused template files
 > deleted, broadcasters rechecked for 2027 with sources in `src/data/broadcasters.ts`. Bug 1 (share dialog
 > motion) turned out not to exist: the dialog has no zoom or slide, only the overlay fades. Build, lint
 > and 85 tests pass. Sections 6, 7 and 13 are kept as the audit found them, marked where now fixed.
 > Jolpica still had 0 races for 2027 on 12 Dec.
+>
+> **Update 12 Dec 2026 (branch `feature/lights-out`, not merged):** priority 3, the lights-out reaction
+> game, is built as `src/features/lightsOut/` with a new `reaction` share card (see PROJECT_STATUS.md).
 
 ---
 
