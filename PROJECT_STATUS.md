@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · SEO quick wins and Web Analytics script_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · Web Analytics on_
 
 ## Done
 
@@ -20,6 +20,12 @@ _Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · SEO 
   - Not done from the audit: dropping font weight 800 (the share cards draw with Inter Tight 800,
     so it is used); Organization data (waits for GPCountdown's own social accounts); Bing Webmaster
     Tools (Kiran's own sign-in, import from Search Console). Tests 95 → 103.
+
+- **Web Analytics switched on (12 Dec 2026)**
+  - Kiran turned on Web Analytics for `f1-countdown` in the Vercel dashboard (free tier, cookieless).
+    Results: Vercel → f1-countdown → Analytics. To stop it: the "…" menu there → Disable Web Analytics.
+  - Cleanup the same day: removed the three leftover side-chat folders and deleted 9 merged branches on
+    GitHub; only `main` remains.
 
 - **Vercel Web Analytics (12 Dec 2026, PR #5)**
   - Kiran approved it (via the marketing plan) to measure the launch. Added Vercel's own script tag
@@ -334,8 +340,6 @@ once its contents are available: that file was not accessible when this was writ
 - **Bing Webmaster Tools:** Kiran signs in at bing.com/webmasters, imports from Search Console and
   submits the sitemap (SEO audit fix 7).
 
-- **Visitor analytics:** the Vercel Web Analytics script is on the site (PR #5); it collects data
-  only once Web Analytics is turned on for the project in the Vercel dashboard.
 - **Per-race preview image** for link previews (og:image from a server function).
 - **Animated countdown video.**
 - **Playlist archive page.**
