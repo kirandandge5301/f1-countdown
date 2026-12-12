@@ -18,9 +18,11 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   initialType: CardType;
   qualifying: QualifyingResult | null;
+  /** a card made elsewhere (the lights-out result): shown on its own, nothing else offered */
+  card?: { model: CardModel; layout: LayoutId };
 }
 
-const TYPE_NAMES: Record<CardType, string> = { countdown: 'Countdown', qualifying: 'Qualifying', playlist: 'Playlist' };
+const TYPE_NAMES: Record<CardType, string> = { countdown: 'Countdown', qualifying: 'Qualifying', playlist: 'Playlist', reaction: 'Reaction' };
 const BUTTON =
   'min-h-11 px-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-sm font-medium text-[var(--text-primary)] flex items-center justify-center text-center disabled:opacity-50';
 const PRIMARY = 'min-h-11 px-4 rounded-2xl bg-[#E10600] text-white text-sm font-semibold disabled:opacity-50';
@@ -39,7 +41,7 @@ interface Picture {
   url: string;
 }
 
-export default function ShareDialog({ open, onOpenChange, initialType, qualifying }: Props) {
+export default function ShareDialog({ open, onOpenChange, initialType, qualifying, card }: Props) {
   const { nextRace, activeSeason, totalRounds, content, calendarStaleSince } = useData();
   const { timezone } = useTimezone();
   const cal = useCalendarInfo();
@@ -54,6 +56,10 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
   const offers = useMemo(() => {
     const site = import.meta.env.VITE_SITE_URL as string | undefined;
     const list: Partial<Record<CardType, Offer>> = {};
+    if (card) {
+      list[card.model.type] = { model: card.model, layout: card.layout };
+      return list;
+    }
     const add = (model: CardModel | null, week: Week | null) => {
       if (model) list[model.type] = { model, layout: week?.layout ?? 'N8', hashtag: week?.hashtag };
     };
@@ -77,7 +83,7 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
       }
     }
     return list;
-  }, [nextRace, activeSeason, totalRounds, content, calendarStaleSince, timezone, cal, now, qualifying]);
+  }, [nextRace, activeSeason, totalRounds, content, calendarStaleSince, timezone, cal, now, qualifying, card]);
 
   const types = (Object.keys(TYPE_NAMES) as CardType[]).filter(t => offers[t]);
   const shown = offers[type] ? type : types[0];

@@ -1,10 +1,21 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · branch `fix/housekeeping` waits for Kiran's review_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · lights-out game merged as PR #2_
 
 ## Done
 
-- **Housekeeping and 2027 broadcaster check (12 Dec 2026, branch `fix/housekeeping`, not merged)**
+- **Lights-out reaction game (12 Dec 2026, merged as PR #2, live)**
+  - New section after Standings (`src/features/lightsOut/`): five red lights come on one per second,
+    then go out after a random 0.2 to 3 s hold. Tap, click, Space or Enter as fast as you can.
+    Pressing before lights out is a jump start. The section loads only when it's needed (4.5 kB).
+  - Best time stays on this device only (localStorage `gpcountdown.lightsOut.best`). The page says
+    plainly it is just for fun and not an official measure, since screens and browsers add delay.
+  - "Share my time" opens the share dialog with a new **reaction** card (N8 layout, story and post),
+    with "New personal best" or the earlier best on it. Link goes to `#lights-out`.
+  - Card Studio (`/?studio`) has a "Lights-out reaction" card with time and earlier-best inputs.
+  - No nav link yet, no new libraries. Tests 85 → 90.
+
+- **Housekeeping and 2027 broadcaster check (12 Dec 2026, merged as PR #1, live)**
   - Removed 39 packages nothing imported and the 2 Kimi build plugins (`kimi-plugin-inspect-react`,
     `tw-animate-css`); dependencies 46 → 7. `package-lock.json` now installs from
     registry.npmjs.org (it pointed at a mirror); `npm audit`: 20 issues → 0, without `--force`.

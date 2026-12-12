@@ -3,9 +3,11 @@ import { getSessionDisplayName, sessionEndTime, type RaceWeekend } from '@/servi
 import type { QualifyingRow, SeasonFastest } from '@/services/qualifying';
 import { SERVICES, SERVICE_NAMES, type LayoutId, type Week } from '@/features/playlist/content';
 import { formatDay, formatLeft, formatMoment } from '@/features/playlist/time';
+import { formatReaction } from '@/features/lightsOut/reaction';
 
 // "qualifying" is the brief's "pole" card: Jolpica knows who was fastest, not who holds pole.
-export type CardType = 'countdown' | 'qualifying' | 'playlist';
+// "reaction" is the lights-out game's result: the visitor's own time, no F1 data.
+export type CardType = 'countdown' | 'qualifying' | 'playlist' | 'reaction';
 export type Format = 'story' | 'post';
 
 export interface CardModel {
@@ -201,8 +203,36 @@ export function buildPlaylistCard(i: PlaylistInput): CardModel | null {
   };
 }
 
+export interface ReactionInput {
+  ms: number;
+  /** the best time before this go; null on a first go */
+  previousBest: number | null;
+  now: Date;
+  timezone: string;
+  siteUrl?: string;
+}
+
+/** The lights-out game's result. Only the visitor's own time: never called an official measure. */
+export function buildReactionCard(i: ReactionInput): CardModel {
+  const time = formatReaction(i.ms);
+  const details: string[] = [];
+  if (i.previousBest !== null) {
+    details.push(i.ms < i.previousBest ? 'New personal best' : `Personal best ${formatReaction(i.previousBest)}`);
+  }
+  const t = i.now.getTime();
+  return {
+    type: 'reaction', season: i.now.getUTCFullYear(), round: null,
+    kicker: 'LIGHTS-OUT REACTION TEST',
+    title: 'Lights out.',
+    hero: time, heroCaption: 'reaction time', details,
+    stamp: `Played ${formatMoment(t, i.timezone, false)}`,
+    wordmark: WORDMARK, url: cardHost(i.siteUrl),
+    summary: `My lights-out reaction time: ${time}`,
+  };
+}
+
 /** e.g. "qualifying-2026-r22"; also the campaign name in links */
 export const cardSlug = (m: Pick<CardModel, 'type' | 'season' | 'round'>) =>
-  `${m.type}-${m.season}-${m.round ? `r${m.round}` : 'offweek'}`;
+  m.type === 'reaction' ? 'reaction' : `${m.type}-${m.season}-${m.round ? `r${m.round}` : 'offweek'}`;
 
 export const cardFileName = (m: CardModel, format: Format) => `gpcountdown-${cardSlug(m)}-${format}.png`;

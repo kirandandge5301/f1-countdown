@@ -14,6 +14,8 @@ import StandingsSection from '@/sections/StandingsSection';
 // Unlisted preview page for Kiran, at /?studio. Loaded only when asked for.
 const Studio = lazy(() => import('@/features/share/Studio'));
 const isStudio = new URLSearchParams(window.location.search).has('studio');
+// The lights-out game is its own chunk, so the rest of the page doesn't wait for it.
+const LightsOutSection = lazy(() => import('@/features/lightsOut/LightsOutSection'));
 
 function App() {
   return (
@@ -37,6 +39,11 @@ function App() {
                   <ScheduleSection />
                   <HowToWatchSection />
                   <StandingsSection />
+                  <Reveal>
+                    <Suspense fallback={null}>
+                      <LightsOutSection />
+                    </Suspense>
+                  </Reveal>
                 </>
               )}
             </main>
