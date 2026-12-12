@@ -3,10 +3,8 @@ import { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import LightsOutSection from '@/features/lightsOut/LightsOutSection';
 import { GAME_PATH } from '@/lib/routes';
+import { GAME_TITLE as TITLE, GAME_DESCRIPTION as DESCRIPTION } from '@/lib/pageHead';
 import { siteUrl } from '@/features/share/share';
-
-const TITLE = 'Lights out reaction test · GPCountdown';
-const DESCRIPTION = 'Five red lights, then lights out. Test how fast you are off the line, and share your time.';
 
 /** Sets a head tag's attribute for as long as the page is shown, then puts the old value back. */
 function useHeadAttr(selector: string, attr: string, value: string) {

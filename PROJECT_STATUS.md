@@ -1,10 +1,27 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · header shows the calendar year_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · SEO quick wins and Web Analytics script_
 
 ## Done
 
-- **Vercel Web Analytics (12 Dec 2026)**
+- **SEO quick wins (12 Dec 2026, PR #6)**
+  - Kiran asked for the quick wins from the SEO audit (marketing channel, 12 Dec).
+  - `/lights-out` now gets its own served HTML: the build writes `dist/lights-out.html` (plugin in
+    `vite.config.ts`, tag values in `src/lib/pageHead.ts`) with the game's title ("F1 Reaction Time
+    Test: Lights Out Start"), description, canonical, og tags and WebApplication data, and
+    `vercel.json` serves it at `/lights-out` (`/lights-out.html` redirects there). Link previews and
+    crawlers that don't run JavaScript now see the game page, not the home page. The page's own code
+    sets the same title and description. The build fails if `index.html`'s tags change shape.
+  - `/store` is served with an `X-Robots-Tag: noindex` header (the JavaScript tag stays).
+  - Icons: `public/favicon.svg` and `public/icon-192.png` (red dot, same as before), linked with
+    `/favicon.ico` in `index.html` instead of the inline data icon. Source in `docs/link-preview/`.
+  - Home description (meta, og and WebSite data): "A live countdown to the next F1 race, every
+    session time in your own time zone, the full race calendar, standings and where to watch."
+  - Not done from the audit: dropping font weight 800 (the share cards draw with Inter Tight 800,
+    so it is used); Organization data (waits for GPCountdown's own social accounts); Bing Webmaster
+    Tools (Kiran's own sign-in, import from Search Console). Tests 95 → 103.
+
+- **Vercel Web Analytics (12 Dec 2026, PR #5)**
   - Kiran approved it (via the marketing plan) to measure the launch. Added Vercel's own script tag
     `/_vercel/insights/script.js` to `index.html`: free tier, cookieless, no new dependency. It only
     collects data once Web Analytics is enabled for the project in the Vercel dashboard.
@@ -313,8 +330,12 @@ once its contents are available: that file was not accessible when this was writ
 
 ## Later
 
-- **Visitor analytics:** decided 11 Dec to turn it on after launch / the first days of the season
-  (no date yet). Simplest option: Vercel Web Analytics (free tier, no cookie banner).
+- **Organization structured data** once GPCountdown's own social accounts exist (SEO audit fix 6).
+- **Bing Webmaster Tools:** Kiran signs in at bing.com/webmasters, imports from Search Console and
+  submits the sitemap (SEO audit fix 7).
+
+- **Visitor analytics:** the Vercel Web Analytics script is on the site (PR #5); it collects data
+  only once Web Analytics is turned on for the project in the Vercel dashboard.
 - **Per-race preview image** for link previews (og:image from a server function).
 - **Animated countdown video.**
 - **Playlist archive page.**
