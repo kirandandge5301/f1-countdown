@@ -10,7 +10,7 @@ interface BroadcastCardProps {
 
 export default function BroadcastCard({ variant, badge, title, description, href }: BroadcastCardProps) {
   const isRed = variant === 'red';
-  const cardClasses = `relative overflow-hidden rounded-2xl p-10 min-h-[320px] flex flex-col transition-transform duration-300 ${
+  const cardClasses = `relative overflow-hidden rounded-2xl p-6 md:p-7 min-h-[168px] flex flex-col transition-transform duration-300 ${
     href ? 'cursor-pointer' : 'cursor-default'
   } ${isRed ? 'bg-[#E10600] text-white' : 'bg-[var(--broadcast-dark-card)] border border-[var(--border-subtle)] text-[var(--text-primary)]'} hover:-translate-y-0.5`;
   const label = title.replace(/\.$/, '').trim();
@@ -26,15 +26,15 @@ export default function BroadcastCard({ variant, badge, title, description, href
       {/* Arrow */}
       <ArrowUpRight
         size={16}
-        className={`absolute top-6 right-6 ${isRed ? 'text-white/50' : 'text-[var(--text-tertiary)]'}`}
+        className={`absolute top-5 right-5 ${isRed ? 'text-white/50' : 'text-[var(--text-tertiary)]'}`}
       />
 
       {/* Content */}
-      <div className="mt-auto">
-        <h3 className={`text-[clamp(28px,3vw,48px)] font-bold tracking-[-0.02em] leading-tight ${isRed ? 'text-white' : 'text-[var(--text-primary)]'}`}>
+      <div className="mt-auto pt-6">
+        <h3 className={`text-[clamp(22px,2.2vw,30px)] font-bold tracking-[-0.02em] leading-tight ${isRed ? 'text-white' : 'text-[var(--text-primary)]'}`}>
           {title}
         </h3>
-        <p className={`text-sm leading-relaxed mt-3 max-w-[320px] ${isRed ? 'text-white/80' : 'text-[var(--text-secondary)]'}`}>
+        <p className={`text-sm leading-relaxed mt-2 max-w-[360px] ${isRed ? 'text-white/80' : 'text-[var(--text-secondary)]'}`}>
           {description}
         </p>
       </div>

@@ -1,8 +1,21 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · lights-out game merged as PR #2_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · branch `feature/store-watch-link` waits for Kiran's review_
 
 ## Done
+
+- **Store page, smaller How to watch, game link fix (12 Dec 2026, branch `feature/store-watch-link`, not merged)**
+  - Store: its own page at `/store` (same tab), linked as "store" in the header nav on desktop and
+    phone. It only says "Coming soon." with a link back; no products, prices or links out. Kept out of
+    search (`noindex`) and not in the sitemap. `vercel.json` sends `/store` to the app so a direct
+    visit or refresh works. On the store page, the other nav links go back to their home-page section.
+  - How to watch takes about half the height: the region picker comes first, then the chosen region's
+    two services side by side as smaller cards. The two fixed cards above it (F1 TV Pro, Sky Sports)
+    are gone, since both already appear under their regions; F1 TV Pro is now one line under the
+    cards ("Not in the list?"). Broadcaster data unchanged.
+  - Links like `/#lights-out` (the game's share link) now land on their section: the page waits for
+    the section, scrolls to it and keeps it in place while the data above loads, unless the visitor
+    scrolls first (`src/hooks/useLandOnHash.ts`). Tests 90 → 93.
 
 - **Lights-out reaction game (12 Dec 2026, merged as PR #2, live)**
   - New section after Standings (`src/features/lightsOut/`): five red lights come on one per second,

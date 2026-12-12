@@ -3,6 +3,8 @@ import { Globe, ChevronDown, Sun, Moon, Menu, X } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { useTimezone } from '@/context/TimezoneContext';
 import { useData } from '@/context/DataContext';
+import { isStorePage, STORE_PATH } from '@/lib/routes';
+import { HEADER_OFFSET } from '@/hooks/useLandOnHash';
 
 const NAV_LINKS = [
   { label: 'next race', href: '#next-race' },
@@ -68,12 +70,19 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
+  const onStore = isStorePage();
+
   const handleNavClick = (href: string) => {
     setMobileOpen(false);
     const id = href.slice(1);
+    // On another page (the store), a section link goes back to that section of the home page
+    if (onStore) {
+      window.location.assign('/' + href);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
+      const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
       // With reduced motion on, go straight there instead of scrolling smoothly
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -99,14 +108,23 @@ export default function Header() {
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                aria-current={activeSection === link.href.slice(1) ? 'true' : undefined}
+                aria-current={!onStore && activeSection === link.href.slice(1) ? 'true' : undefined}
                 className={`nav-link text-sm transition-colors duration-200 capitalize ${
-                  activeSection === link.href.slice(1) ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  !onStore && activeSection === link.href.slice(1) ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {link.label}
               </button>
             ))}
+            <a
+              href={STORE_PATH}
+              aria-current={onStore ? 'page' : undefined}
+              className={`nav-link text-sm transition-colors duration-200 capitalize ${
+                onStore ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              store
+            </a>
           </nav>
 
           {/* Right Side */}
@@ -177,12 +195,19 @@ export default function Header() {
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                aria-current={activeSection === link.href.slice(1) ? 'true' : undefined}
+                aria-current={!onStore && activeSection === link.href.slice(1) ? 'true' : undefined}
                 className="nav-link capitalize transition-colors hover:text-[#E10600]"
               >
                 {link.label}
               </button>
             ))}
+            <a
+              href={STORE_PATH}
+              aria-current={onStore ? 'page' : undefined}
+              className="nav-link capitalize transition-colors hover:text-[#E10600]"
+            >
+              store
+            </a>
           </nav>
         </div>
       )}
