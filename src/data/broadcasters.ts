@@ -1,4 +1,14 @@
-﻿export interface Broadcaster {
+﻿// Broadcaster cards for "How to watch". Editorial data, not live: TV rights change between seasons.
+// Last checked 12 Dec 2026 against these sources:
+// - Formula 1 "Country by Country" broadcaster page (2026 season)
+// - US: Apple newsroom, Oct 2025 (Apple exclusive US rights from 2026, F1 TV Premium included with Apple TV)
+// - UK and Ireland, Italy: Formula 1 article, 6 May 2026 (Sky UK and Ireland to 2034, Sky Italia to 2032, TV8 free-to-air)
+// - Canada: Bell Media release, 4 Mar 2026 (TSN in English, RDS in French)
+// - Brazil: Sportcal, 14 Jul 2025 (Globo exclusive 2026 to 2028, replacing Band)
+// - Japan: Blackbook Motorsport, 8 Dec 2025 (Fuji TV exclusive 2026 to 2030, DAZN ends, F1 TV available)
+// Not confirmed by any source: which countries F1 TV Pro is sold in (FR, DE, BR cards), and India and Canada deal terms beyond 2026.
+
+export interface Broadcaster {
   name: string;
   description: string;
   region: string;
@@ -41,27 +51,27 @@ export const BROADCASTERS: Record<string, CountryBroadcasters> = {
       href: 'https://www.skysports.com/f1'
     },
     secondary: {
-      name: 'F1 TV Pro',
-      description: 'The official Formula 1 streaming service. Every practice, qualifying, sprint and race — plus team radio, onboard cameras and live timing.',
-      region: 'WORLDWIDE \u00b7 OFFICIAL',
-      variant: 'red',
-      icon: 'globe',
-      href: 'https://f1tv.formula1.com/'
+      name: 'Channel 4',
+      description: 'Free-to-air highlights of every Grand Prix, with the British Grand Prix shown live.',
+      region: 'UNITED KINGDOM \u00b7 FREE',
+      variant: 'dark',
+      icon: 'tv',
+      href: 'https://www.channel4.com/'
     }
   },
   US: {
     primary: {
-      name: 'ESPN',
-      description: 'Free-to-air broadcast of all F1 races with expert commentary and analysis.',
+      name: 'Apple TV',
+      description: 'The exclusive home of Formula 1 in the US. Select races and every practice session are free in the Apple TV app.',
       region: 'UNITED STATES',
       variant: 'dark',
       icon: 'tv',
-      href: 'https://www.espn.com/f1/'
+      href: 'https://tv.apple.com/'
     },
     secondary: {
-      name: 'F1 TV Pro',
-      description: 'The official Formula 1 streaming service. Every practice, qualifying, sprint and race.',
-      region: 'WORLDWIDE \u00b7 OFFICIAL',
+      name: 'F1 TV Premium',
+      description: 'Included at no extra cost with an Apple TV subscription in the US.',
+      region: 'UNITED STATES \u00b7 OFFICIAL',
       variant: 'red',
       icon: 'globe',
       href: 'https://f1tv.formula1.com/'
@@ -123,12 +133,12 @@ export const BROADCASTERS: Record<string, CountryBroadcasters> = {
   },
   CA: {
     primary: {
-      name: 'DAZN',
-      description: 'Full F1 coverage in Canada with all practice sessions, qualifying, and races.',
+      name: 'TSN',
+      description: 'English-language coverage of the F1 season in Canada, with streaming on TSN+.',
       region: 'CANADA',
       variant: 'dark',
       icon: 'tv',
-      href: 'https://www.dazn.com/'
+      href: 'https://www.tsn.ca/'
     },
     secondary: {
       name: 'RDS',
@@ -141,12 +151,12 @@ export const BROADCASTERS: Record<string, CountryBroadcasters> = {
   },
   BR: {
     primary: {
-      name: 'BandSports',
-      description: 'Complete F1 coverage in Brazil with Portuguese commentary.',
+      name: 'Globo',
+      description: 'The home of F1 in Brazil from 2026 to 2028, on TV Globo, Sportv and Globoplay.',
       region: 'BRAZIL',
       variant: 'dark',
       icon: 'tv',
-      href: 'https://www.band.uol.com.br/'
+      href: 'https://globoplay.globo.com/'
     },
     secondary: {
       name: 'F1 TV Pro',
@@ -159,20 +169,20 @@ export const BROADCASTERS: Record<string, CountryBroadcasters> = {
   },
   JP: {
     primary: {
-      name: 'DAZN',
-      description: 'Full F1 coverage in Japan with Japanese commentary.',
-      region: 'JAPAN',
-      variant: 'dark',
-      icon: 'tv',
-      href: 'https://www.dazn.com/'
-    },
-    secondary: {
       name: 'Fuji TV',
-      description: 'Selected F1 races broadcast on Fuji Television Network.',
+      description: 'The exclusive home of F1 in Japan from 2026 to 2030, on its pay channels and the FOD streaming service.',
       region: 'JAPAN',
       variant: 'dark',
       icon: 'tv',
       href: 'https://www.fujitv.com/'
+    },
+    secondary: {
+      name: 'F1 TV Pro',
+      description: 'The official Formula 1 streaming service, available in Japan from 2026.',
+      region: 'JAPAN \u00b7 OFFICIAL',
+      variant: 'red',
+      icon: 'globe',
+      href: 'https://f1tv.formula1.com/'
     }
   },
   IT: {
