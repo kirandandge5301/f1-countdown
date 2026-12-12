@@ -4,6 +4,11 @@ _Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · head
 
 ## Done
 
+- **Vercel Web Analytics (12 Dec 2026)**
+  - Kiran approved it (via the marketing plan) to measure the launch. Added Vercel's own script tag
+    `/_vercel/insights/script.js` to `index.html`: free tier, cookieless, no new dependency. It only
+    collects data once Web Analytics is enabled for the project in the Vercel dashboard.
+
 - **Header year (12 Dec 2026)**
   - Kiran asked for the header to read "GPCountdown 2026" until the year ends. After the last race
     of a season the site moves to next season, so the header used to say 2027 in December. It now
