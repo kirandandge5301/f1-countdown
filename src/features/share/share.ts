@@ -44,10 +44,10 @@ export function siteUrl(): string {
   return ((import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin).replace(/\/+$/, '');
 }
 
-const ANCHOR: Partial<Record<CardModel['type'], string>> = { playlist: '#playlist', reaction: '#lights-out' };
+const ANCHOR: Partial<Record<CardModel['type'], string>> = { playlist: '#playlist', reaction: 'lights-out' };
 
 /**
- * The plain site address (playlist cards jump to the playlist, reaction cards to the game). No tracking tags: nothing on the
+ * The plain site address (playlist cards jump to the playlist, reaction cards open the game's page). No tracking tags: nothing on the
  * site reads them, and they made shared links long in WhatsApp and elsewhere.
  */
 export function shareLink(base: string, model: CardModel): string {

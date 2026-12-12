@@ -1,8 +1,29 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · lights-out game merged as PR #2_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · store page, game page and smaller How to watch merged as PR #3_
 
 ## Done
+
+- **Game on its own page (12 Dec 2026, merged as PR #3)**
+  - Kiran asked for the game to leave the home page. It's now at `/lights-out`, with "game" in the
+    header nav (desktop and phone) before "store", and a link back to the countdown. The page has its
+    own title, description and canonical address, and is in the sitemap.
+  - The result card's share link is now `gpcountdown.com/lights-out`. Old `/#lights-out` links open
+    the game page without a reload (`movedAddress` in `src/lib/routes.ts`). `vercel.json` rewrites
+    `/lights-out` and sends `/lights-out/` to it. Tests 93 → 95.
+
+- **Store page, smaller How to watch, game link fix (12 Dec 2026, merged as PR #3)**
+  - Store: its own page at `/store` (same tab), linked as "store" in the header nav on desktop and
+    phone. It only says "Coming soon." with a link back; no products, prices or links out. Kept out of
+    search (`noindex`) and not in the sitemap. `vercel.json` sends `/store` to the app so a direct
+    visit or refresh works. On the store page, the other nav links go back to their home-page section.
+  - How to watch takes about half the height: the region picker comes first, then the chosen region's
+    two services side by side as smaller cards. The two fixed cards above it (F1 TV Pro, Sky Sports)
+    are gone, since both already appear under their regions; F1 TV Pro is now one line under the
+    cards ("Not in the list?"). Broadcaster data unchanged.
+  - Links like `/#lights-out` (the game's share link) now land on their section: the page waits for
+    the section, scrolls to it and keeps it in place while the data above loads, unless the visitor
+    scrolls first (`src/hooks/useLandOnHash.ts`). Tests 90 → 93.
 
 - **Lights-out reaction game (12 Dec 2026, merged as PR #2, live)**
   - New section after Standings (`src/features/lightsOut/`): five red lights come on one per second,

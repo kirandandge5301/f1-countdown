@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/store/", "destination": "/store", "permanent": true },
+    { "source": "/lights-out/", "destination": "/lights-out", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/store", "destination": "/index.html" },
+    { "source": "/lights-out", "destination": "/index.html" }
+  ]
+}

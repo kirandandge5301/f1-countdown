@@ -3,6 +3,8 @@ import { Globe, ChevronDown, Sun, Moon, Menu, X } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { useTimezone } from '@/context/TimezoneContext';
 import { useData } from '@/context/DataContext';
+import { pageFor, STORE_PATH, GAME_PATH } from '@/lib/routes';
+import { HEADER_OFFSET } from '@/hooks/useLandOnHash';
 
 const NAV_LINKS = [
   { label: 'next race', href: '#next-race' },
@@ -68,12 +70,25 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
+  const page = pageFor();
+  // On the store or the game page, the section links lead back to the home page
+  const onOtherPage = page !== 'home';
+  const PAGE_LINKS = [
+    { label: 'game', href: GAME_PATH, current: page === 'game' },
+    { label: 'store', href: STORE_PATH, current: page === 'store' },
+  ];
+
   const handleNavClick = (href: string) => {
     setMobileOpen(false);
     const id = href.slice(1);
+    // On another page (the store, the game), a section link goes back to that section of the home page
+    if (onOtherPage) {
+      window.location.assign('/' + href);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
+      const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
       // With reduced motion on, go straight there instead of scrolling smoothly
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -99,13 +114,25 @@ export default function Header() {
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                aria-current={activeSection === link.href.slice(1) ? 'true' : undefined}
+                aria-current={!onOtherPage && activeSection === link.href.slice(1) ? 'true' : undefined}
                 className={`nav-link text-sm transition-colors duration-200 capitalize ${
-                  activeSection === link.href.slice(1) ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  !onOtherPage && activeSection === link.href.slice(1) ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {link.label}
               </button>
+            ))}
+            {PAGE_LINKS.map(link => (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={link.current ? 'page' : undefined}
+                className={`nav-link text-sm transition-colors duration-200 capitalize ${
+                  link.current ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {link.label}
+              </a>
             ))}
           </nav>
 
@@ -177,11 +204,21 @@ export default function Header() {
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                aria-current={activeSection === link.href.slice(1) ? 'true' : undefined}
+                aria-current={!onOtherPage && activeSection === link.href.slice(1) ? 'true' : undefined}
                 className="nav-link capitalize transition-colors hover:text-[#E10600]"
               >
                 {link.label}
               </button>
+            ))}
+            {PAGE_LINKS.map(link => (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={link.current ? 'page' : undefined}
+                className="nav-link capitalize transition-colors hover:text-[#E10600]"
+              >
+                {link.label}
+              </a>
             ))}
           </nav>
         </div>

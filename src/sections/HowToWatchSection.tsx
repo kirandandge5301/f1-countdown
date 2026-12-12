@@ -33,59 +33,43 @@ export default function HowToWatchSection() {
         </h2>
 
         {/* Description */}
-        <p className="text-base text-[var(--text-secondary)] mb-10">
+        <p className="text-base text-[var(--text-secondary)] mb-8">
           Every session &mdash; live, official, and uninterrupted.
         </p>
 
-        {/* Default Cards (F1 TV + Sky Sports) */}
+        {/* Country Selector */}
         <div
           ref={cardsRef}
-          className="reveal grid grid-cols-1 md:grid-cols-2 gap-6 mb-10"
+          className="reveal mb-6"
           data-shown={isVisible || undefined}
           style={revealOrder(0)}
         >
-          <BroadcastCard
-            variant="red"
-            badge="WORLDWIDE · OFFICIAL"
-            title="F1 TV Pro."
-            description="The official Formula 1 streaming service. Every practice, qualifying, sprint and race &mdash; plus team radio, onboard cameras and live timing."
-            href="https://f1tv.formula1.com/"
-          />
-          <BroadcastCard
-            variant="dark"
-            badge="UNITED KINGDOM · IRELAND"
-            title="Sky Sports F1."
-            description="The home of Formula 1 in the UK with full race weekend coverage."
-            href="https://www.skysports.com/f1"
-          />
-        </div>
-
-        {/* Country Selector */}
-        <div className="reveal mb-8" data-shown={isVisible || undefined} style={revealOrder(1)}>
           <p className="text-xs text-[var(--text-tertiary)] mb-3">Select your region:</p>
           <div className="flex flex-wrap gap-2">
             {COUNTRY_OPTIONS.map(country => (
               <button
                 key={country.code}
                 onClick={() => setSelectedCountry(country.code)}
+                aria-pressed={selectedCountry === country.code}
+                aria-label={country.label}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium tracking-[0.08em] transition-all duration-150 ${
                   selectedCountry === country.code
                     ? 'border-[#E10600] bg-[rgba(225,6,0,0.05)] text-[var(--text-primary)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
                 }`}
               >
-                <span>{country.flag}</span>
+                <span aria-hidden="true">{country.flag}</span>
                 <span className="hidden sm:inline">{country.label}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Dynamic Country Broadcast Cards */}
+        {/* The chosen region's two services, side by side */}
         {primary && secondary && (
-          <div className="reveal" data-shown={isVisible || undefined} style={revealOrder(2)}>
+          <div className="reveal" data-shown={isVisible || undefined} style={revealOrder(1)}>
             {/* A new region's cards fade in */}
-            <div key={selectedCountry} className="grid grid-cols-1 md:grid-cols-2 gap-6 motion-fade-in">
+            <div key={selectedCountry} className="grid grid-cols-1 md:grid-cols-2 gap-4 motion-fade-in">
               <BroadcastCard
                 variant={primary.variant}
                 badge={primary.region}
@@ -103,6 +87,20 @@ export default function HowToWatchSection() {
             </div>
           </div>
         )}
+
+        {/* Everywhere else: one line instead of a card */}
+        <p className="reveal mt-6 text-sm text-[var(--text-secondary)]" data-shown={isVisible || undefined} style={revealOrder(2)}>
+          Not in the list?{' '}
+          <a
+            href="https://f1tv.formula1.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--text-primary)] underline decoration-[#E10600] underline-offset-4 hover:text-[#E10600] transition-colors"
+          >
+            F1 TV Pro
+          </a>
+          , Formula 1&rsquo;s own streaming service, is sold in many countries.
+        </p>
       </div>
     </section>
   );
