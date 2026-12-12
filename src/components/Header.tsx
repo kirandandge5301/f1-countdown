@@ -17,7 +17,7 @@ const NAV_LINKS = [
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const { timezone, timezoneLabel, timezoneOptions, setTimezone } = useTimezone();
-  const { activeSeason, content, loading } = useData();
+  const { content, loading } = useData();
   // The playlist section is hidden when its content can't be loaded, so its link is too
   const hasPlaylist = !!content && !loading;
   const links = NAV_LINKS.filter(l => hasPlaylist || l.href !== '#playlist');
@@ -104,7 +104,9 @@ export default function Header() {
             <span className="w-2 h-2 rounded-full bg-[#E10600]" />
             <div className="flex items-center gap-1.5">
               <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">GPCountdown</span>
-              <span className="text-[15px] text-[var(--text-secondary)]">{activeSeason}</span>
+              {/* The calendar year, not the season shown below: after the last race the site
+                  already counts down to next season, but the year itself hasn't ended. */}
+              <span className="text-[15px] text-[var(--text-secondary)]">{new Date().getFullYear()}</span>
             </div>
           </button>
 

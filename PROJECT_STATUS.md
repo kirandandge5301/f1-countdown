@@ -1,8 +1,14 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · store page, game page and smaller How to watch merged as PR #3_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · header shows the calendar year_
 
 ## Done
+
+- **Header year (12 Dec 2026)**
+  - Kiran asked for the header to read "GPCountdown 2026" until the year ends. After the last race
+    of a season the site moves to next season, so the header used to say 2027 in December. It now
+    shows the visitor's calendar year (`src/components/Header.tsx`); the countdown, calendar and
+    standings still follow the active season.
 
 - **Game on its own page (12 Dec 2026, merged as PR #3)**
   - Kiran asked for the game to leave the home page. It's now at `/lights-out`, with "game" in the
