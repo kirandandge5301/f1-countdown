@@ -1,10 +1,10 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · branch `feature/lights-out` waits for Kiran's review_
+_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · lights-out game merged as PR #2_
 
 ## Done
 
-- **Lights-out reaction game (12 Dec 2026, branch `feature/lights-out`, not merged)**
+- **Lights-out reaction game (12 Dec 2026, merged as PR #2, live)**
   - New section after Standings (`src/features/lightsOut/`): five red lights come on one per second,
     then go out after a random 0.2 to 3 s hold. Tap, click, Space or Enter as fast as you can.
     Pressing before lights out is a jump start. The section loads only when it's needed (4.5 kB).

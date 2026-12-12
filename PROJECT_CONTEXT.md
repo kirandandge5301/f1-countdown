@@ -13,7 +13,7 @@ Key: **Verified** = checked directly in this audit (code, build, Vercel). **Repo
 > and 85 tests pass. Sections 6, 7 and 13 are kept as the audit found them, marked where now fixed.
 > Jolpica still had 0 races for 2027 on 12 Dec.
 >
-> **Update 12 Dec 2026 (branch `feature/lights-out`, not merged):** priority 3, the lights-out reaction
+> **Update 12 Dec 2026 (merged to `main` as PR #2, live):** priority 3, the lights-out reaction
 > game, is built as `src/features/lightsOut/` with a new `reaction` share card (see PROJECT_STATUS.md).
 
 ---
