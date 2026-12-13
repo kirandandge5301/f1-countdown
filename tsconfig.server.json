@@ -3,7 +3,8 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.server.tsbuildinfo",
     "target": "ES2023",
-    "lib": ["ES2023"],
+    // DOM for fetch/Response types the same as the site's code uses (the server reuses its data code)
+    "lib": ["ES2023", "DOM"],
     "module": "ESNext",
     "types": ["node", "vite/client"],
     "skipLibCheck": true,

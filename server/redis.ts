@@ -15,7 +15,7 @@ export interface Redis {
 }
 
 /** Commands whose second word is a key (or several keys) that need the prefix. */
-const ONE_KEY = new Set(['GET', 'SET', 'DEL', 'EXPIRE', 'SADD', 'SREM', 'SMEMBERS', 'SISMEMBER', 'INCR', 'TTL', 'EXISTS']);
+const ONE_KEY = new Set(['GET', 'SET', 'DEL', 'EXPIRE', 'SADD', 'SREM', 'SMEMBERS', 'SISMEMBER', 'SCARD', 'INCR', 'TTL', 'EXISTS']);
 const ALL_KEYS = new Set(['MGET']);
 
 export function withPrefix(prefix: string, args: Arg[]): Arg[] {

@@ -43,6 +43,8 @@ export function fakeRedis(): Redis & { data: Map<string, string>; sets: Map<stri
       }
       case 'SMEMBERS':
         return [...(sets.get(rest[0]) ?? [])];
+      case 'SCARD':
+        return sets.get(rest[0])?.size ?? 0;
       case 'MGET':
         return rest.map(k => data.get(k) ?? null);
       default:

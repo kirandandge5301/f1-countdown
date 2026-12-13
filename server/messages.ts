@@ -46,7 +46,7 @@ export function raceDayReminder(o: { race: string; start: Date; timeZone: string
 /** "Fastest in qualifying: Lando Norris (McLaren), 1:22.207". Not "pole": grid penalties can move them. */
 export function fastestNotice(o: { driver: string; team: string; lap: string; race: string; url: string; tag: string }): Notice {
   return {
-    title: `Fastest in qualifying: ${o.driver} (${o.team}), ${o.lap}`,
+    title: `Fastest in qualifying: ${o.driver} (${o.team})${o.lap ? `, ${o.lap}` : ''}`,
     body: `${shortRaceName(o.race)} · open GPCountdown to share the card`,
     url: o.url,
     tag: o.tag,

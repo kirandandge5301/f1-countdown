@@ -4,7 +4,8 @@
  * Base URL: https://api.openf1.org/v1/
  */
 
-import { teamColor } from '@/data/teamColors';
+// A relative ".js" path (not "@/"): the server's alerts reuse this file, and Vercel runs it as a plain Node module
+import { teamColor } from '../data/teamColors.js';
 
 const API_BASE = 'https://api.openf1.org/v1';
 const JOLPICA_ROOT = 'https://api.jolpi.ca/ergast/f1';
