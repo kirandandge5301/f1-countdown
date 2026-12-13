@@ -123,14 +123,16 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
     setMessage('');
   };
 
-  const shareImage = async () => {
+  /** Phone share menu with the card. With `words`, the caption and link go along too. */
+  const shareImage = async (words?: string) => {
     if (!ready) return;
     try {
-      await navigator.share({ files: [ready.file], text: `${text} ${link}` });
+      await navigator.share(words ? { files: [ready.file], text: words } : { files: [ready.file] });
     } catch (err) {
       if ((err as DOMException).name !== 'AbortError') setMessage("Sharing didn't work here. Use Download instead.");
     }
   };
+
 
   const xText = offer ? xCaption(offer.model, offer.hashtag) : '';
 
@@ -241,14 +243,17 @@ export default function ShareDialog({ open, onOpenChange, initialType, qualifyin
 
                 {phone ? (
                   <div className="space-y-3">
-                    <button className={`${PRIMARY} w-full`} disabled={!ready} onClick={shareImage}>Share image</button>
+                    {/* Picture only: on iPhone, a picture sent with text can leave Instagram out of the menu */}
+                    <button className={`${PRIMARY} w-full`} disabled={!ready} onClick={() => shareImage()}>Instagram Story or post</button>
                     <div className="grid grid-cols-2 gap-2">
                       <button className={BUTTON} disabled={!ready} onClick={postOnXPhone}>Post on X</button>
+                      <button className={BUTTON} disabled={!ready} onClick={() => shareImage(`${text} ${link}`)}>WhatsApp & more</button>
                       {download}
                       {copyCaption}
                     </div>
+                    <p className={HELP}>Instagram: pick Instagram in the menu, then Story or Feed.</p>
                     <p className={HELP}>Post on X: pick X in the menu. The card and a short post go into your draft.</p>
-                    <p className={HELP}>Some apps drop the text when you share a picture. Copy the caption to paste it.</p>
+                    <p className={HELP}>WhatsApp & more sends the card with its caption and link.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
