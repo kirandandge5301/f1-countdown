@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · Web Analytics on_
+_Last updated: 2026-12-13 · live at https://gpcountdown.com from `main` · Full Send cards, phone share fix_
 
 ## Done
 
@@ -20,6 +20,24 @@ _Last updated: 2026-12-12 · live at https://gpcountdown.com from `main` · Web 
   - Not done from the audit: dropping font weight 800 (the share cards draw with Inter Tight 800,
     so it is used); Organization data (waits for GPCountdown's own social accounts); Bing Webmaster
     Tools (Kiran's own sign-in, import from Search Console). Tests 95 → 103.
+
+- **Full Send share cards (13 Dec 2026, live)**
+  - Kiran found the old cards plain and picked concept 3 ("Full Send") from four mock-ups.
+    One design for every card type, Story and Post: full red (#E10600) with faint speed streaks,
+    a giant slanted black number with an outline echo, the caption shouted in stacked words
+    ("DAYS. / TO. / LIGHTS. OUT.", last line white), race name in the italic serif, kerb stripe at
+    the bottom. Small text is black for contrast; "As of …" and "time to be confirmed" lines kept.
+  - The number fills the room the words leave; a one-digit day count shows as "03".
+  - Same font (Inter Tight, slanted and narrowed in drawing); no new files or libraries.
+    `src/features/share/layouts.ts` (design data, `shoutLines`), `render.ts` (drawing).
+    The week's `layout` (N8/N7/N3) now only decides how the countdown is written (days vs
+    days-hours-minutes); Card Studio's labels say so. Tests 103 → 104.
+
+- **Phone share window offers Instagram (13 Dec 2026, live)**
+  - On iPhone, sharing a picture with text can leave Instagram out of the share menu. The red phone
+    button is now "Instagram Story or post" (picture only); new "WhatsApp & more" sends the card with
+    its caption and link; Post on X, Download and Copy caption unchanged. Waiting for Kiran's
+    iPhone test.
 
 - **Web Analytics switched on (12 Dec 2026)**
   - Kiran turned on Web Analytics for `f1-countdown` in the Vercel dashboard (free tier, cookieless).
