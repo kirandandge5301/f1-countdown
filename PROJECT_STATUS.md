@@ -36,8 +36,8 @@ _Last updated: 2026-12-13 · live at https://gpcountdown.com from `main` · Full
 - **Phone share window offers Instagram (13 Dec 2026, live)**
   - On iPhone, sharing a picture with text can leave Instagram out of the share menu. The red phone
     button is now "Instagram Story or post" (picture only); new "WhatsApp & more" sends the card with
-    its caption and link; Post on X, Download and Copy caption unchanged. Waiting for Kiran's
-    iPhone test.
+    its caption and link; Post on X, Download and Copy caption unchanged. Kiran tested
+    it on iPhone on 13 Dec: working.
 
 - **Web Analytics switched on (12 Dec 2026)**
   - Kiran turned on Web Analytics for `f1-countdown` in the Vercel dashboard (free tier, cookieless).
