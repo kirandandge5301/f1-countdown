@@ -19,6 +19,7 @@ const isStudio = new URLSearchParams(window.location.search).has('studio');
 // The lights-out game and the store are pages of their own, each loaded only when opened.
 const GamePage = lazy(() => import('@/features/lightsOut/GamePage'));
 const StorePage = lazy(() => import('@/features/store/StorePage'));
+const PrivacyPage = lazy(() => import('@/features/privacy/PrivacyPage'));
 
 // Old share links (/#lights-out) open the game's own page, without a reload
 const moved = movedAddress(window.location.pathname, window.location.hash);
@@ -62,6 +63,10 @@ function App() {
               ) : page === 'game' ? (
                 <Suspense fallback={null}>
                   <GamePage />
+                </Suspense>
+              ) : page === 'privacy' ? (
+                <Suspense fallback={null}>
+                  <PrivacyPage />
                 </Suspense>
               ) : (
                 <Home />

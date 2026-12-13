@@ -2,17 +2,20 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     { "source": "/store/", "destination": "/store", "permanent": true },
+    { "source": "/privacy/", "destination": "/privacy", "permanent": true },
     { "source": "/lights-out/", "destination": "/lights-out", "permanent": true },
     { "source": "/lights-out.html", "destination": "/lights-out", "permanent": true }
   ],
   "rewrites": [
     { "source": "/store", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" },
     { "source": "/lights-out", "destination": "/lights-out.html" }
   ],
   "crons": [
     { "path": "/api/cron", "schedule": "17 4 * * *" }
   ],
   "headers": [
-    { "source": "/store", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    { "source": "/store", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/privacy", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
 }

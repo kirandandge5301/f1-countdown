@@ -4,6 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Share, SquarePlus, X } from 'lucide-react';
 import { Dialog, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/dialog';
 import { useTimezone } from '@/context/TimezoneContext';
+import { PRIVACY_PATH } from '@/lib/routes';
 import {
   ALERTS, DEFAULT_PREFS, MAX_ALERTS_PER_WEEKEND, QUIET_FROM_HOUR, QUIET_UNTIL_HOUR,
   alertsPerWeekend, canTurnOn, parsePrefs, type AlertKey, type Prefs,
@@ -271,7 +272,8 @@ export default function NotificationsPanel({ open, onOpenChange }: Props) {
 
           {(view === 'off' || view === 'on') && (
             <p className={`${HELP} mt-4`}>
-              We keep only this device's push address, your choices and your time zone. Turning alerts off deletes them.
+              We keep only this device's push address, your choices and your time zone. Turning alerts off deletes them.{' '}
+              <a href={PRIVACY_PATH} className="underline underline-offset-2 hover:text-[var(--text-primary)]">Privacy</a>
             </p>
           )}
           <p role="status" aria-live="polite" className="text-sm min-h-5 mt-3">{message}</p>

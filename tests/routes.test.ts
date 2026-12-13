@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { isStorePage, STORE_PATH, GAME_PATH, pageFor, movedAddress } from '@/lib/routes';
+import { readFileSync } from 'node:fs';
+import { isStorePage, STORE_PATH, GAME_PATH, PRIVACY_PATH, pageFor, movedAddress } from '@/lib/routes';
+
+describe('privacy page route', () => {
+  it('is /privacy, with or without a trailing slash, and Vercel serves the app there', () => {
+    expect(PRIVACY_PATH).toBe('/privacy');
+    expect(pageFor('/privacy')).toBe('privacy');
+    expect(pageFor('/privacy/')).toBe('privacy');
+    expect(pageFor('/privacy-policy')).toBe('home');
+    const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
+    expect(vercel.rewrites).toContainEqual({ source: '/privacy', destination: '/index.html' });
+    expect(vercel.redirects).toContainEqual({ source: '/privacy/', destination: '/privacy', permanent: true });
+  });
+
+  it('is one of the pages the installed app can open offline', () => {
+    expect(readFileSync('src/sw/sw.js', 'utf8')).toContain(`'${PRIVACY_PATH}'`);
+  });
+});
 
 describe('store page route', () => {
   it('is /store', () => {
