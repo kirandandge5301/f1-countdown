@@ -26,7 +26,7 @@ _Last updated: 2026-12-14 · live at https://gpcountdown.com from `main` · inst
     server requests now send a plain one, and a reminder retries if Jolpica can't be reached.
   - Keys: 9 values in Vercel (Production and Preview), Upstash account on the GPCountdown Google account,
     Redis `gpcountdown` (free, us-east-1), QStash US region (free). `/favicon.ico` was already fine.
-  - Not tested on a real iPhone (Kiran chose not to). Tests 104 → 153.
+  - Kiran tested it on a phone on 14 Dec: working. Tests 104 → 153.
 
 - **SEO quick wins (12 Dec 2026, PR #6)**
   - Kiran asked for the quick wins from the SEO audit (marketing channel, 12 Dec).
@@ -387,8 +387,8 @@ once its contents are available: that file was not accessible when this was writ
 - **Playlist archive page.**
 - **Fan "my pick for pole" cards.**
 - **Race alerts follow-ups:** first real alerts wait for Jolpica's 2027 calendar (no reminders or results
-  until it lists the races; playlist alerts don't depend on it). Test on a phone when convenient (checklist
-  in `docs/notifications/README.md`). Later: switch the site itself to `/api/next-race`; widgets/apps.
+  until it lists the races; playlist alerts don't depend on it). Later: switch the site itself to
+  `/api/next-race`; widgets/apps.
 - **`tech-spec.md` animation table** still describes the animations from before the motion polish.
 - **Broadcaster cards not confirmed by a source:** whether F1 TV Pro is sold in France, Germany and
   Brazil, the India (FanCode) and Canada (TSN, RDS) deals after 2026, and the always-shown
