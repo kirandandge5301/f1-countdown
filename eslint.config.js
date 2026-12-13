@@ -21,6 +21,15 @@ export default defineConfig([
     },
   },
   {
+    // The service worker template (the build fills it in and writes dist/sw.js): worker globals
+    files: ['src/sw/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: globals.serviceworker,
+    },
+  },
+  {
     // Provider + hook in one file is the normal way to write a React context; this rule
     // only affects hot-reload while developing, not the built site.
     files: ['src/context/**/*.{ts,tsx}'],

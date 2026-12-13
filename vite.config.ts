@@ -3,6 +3,7 @@ import path from "path"
 import react from "@vitejs/plugin-react"
 import { defineConfig, loadEnv, type Plugin } from "vite"
 import { gamePageHtml } from "./src/lib/pageHead"
+import { buildServiceWorker } from "./src/lib/serviceWorkerBuild"
 
 const SAMPLE_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -64,6 +65,22 @@ function gamePage(url: string): Plugin {
   };
 }
 
+/**
+ * Build only: writes dist/sw.js, the service worker, from src/sw/sw.js with this build's
+ * file list filled in. It keeps the app's own files for offline use; never race data.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const template = fs.readFileSync(path.resolve(__dirname, 'src/sw/sw.js'), 'utf8');
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: buildServiceWorker(template, Object.keys(bundle)) });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const url = (loadEnv(mode, __dirname, 'VITE_').VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
@@ -74,6 +91,7 @@ export default defineConfig(({ mode }) => {
       sampleExport(),
       siteUrl(url),
       gamePage(url),
+      serviceWorker(),
     ],
     server: {
       port: 3000,
