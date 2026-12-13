@@ -5,6 +5,7 @@ import { useTimezone } from '@/context/TimezoneContext';
 import { useData } from '@/context/DataContext';
 import { pageFor, STORE_PATH, GAME_PATH } from '@/lib/routes';
 import { HEADER_OFFSET } from '@/hooks/useLandOnHash';
+import NotificationsButton from '@/features/notifications/NotificationsButton';
 
 const NAV_LINKS = [
   { label: 'next race', href: '#next-race' },
@@ -173,6 +174,9 @@ export default function Header() {
                 </div>
               )}
             </div>
+
+            {/* Race alerts (push notifications) */}
+            <NotificationsButton />
 
             {/* Theme Toggle */}
             <button

@@ -1,2 +1,5 @@
 node_modules
 dist
+# Local secrets and Vercel CLI settings: never committed
+.env*.local
+.vercel

@@ -6,6 +6,7 @@
  * opens without a connection. It never stores race data: requests to Jolpica, OpenF1, /api/,
  * /content/ and analytics go straight to the network, exactly as without a service worker.
  * Offline, the page shows its own saved calendar, labelled "Offline · last updated …".
+ * It also shows race alerts (push notifications) and opens the site when one is tapped.
  */
 const VERSION = 'dev';
 const SHELL_FILES = [];
@@ -46,6 +47,54 @@ self.addEventListener('fetch', event => {
     event.respondWith(caches.match(url.pathname).then(kept => kept || fetch(request)));
   }
 });
+
+// ---- Race alerts ----
+// The server sends Apple's Declarative Web Push format: { web_push: 8030, notification: {...} }.
+// iPhones on iOS 18.4+ show it by themselves; everywhere else this shows it. Every push must
+// show a notification (browsers stop delivering to sites that don't), so there is always one.
+
+self.addEventListener('push', event => {
+  let note = {};
+  try {
+    note = (event.data && event.data.json().notification) || {};
+  } catch {
+    note = {};
+  }
+  const url = sameSite(note.navigate) || '/';
+  event.waitUntil(
+    self.registration.showNotification(note.title || 'GPCountdown', {
+      body: note.body || '',
+      tag: note.tag,
+      icon: '/icon-192.png',
+      data: { url },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = sameSite(event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const tab = open.find(client => new URL(client.url).origin === self.location.origin);
+    if (tab) {
+      await tab.focus();
+      if (new URL(tab.url).href !== url && 'navigate' in tab) await tab.navigate(url).catch(() => undefined);
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
+});
+
+/** A link on this site only (never somewhere else), as a full address. */
+function sameSite(link) {
+  try {
+    const url = new URL(link, self.location.origin);
+    return url.origin === self.location.origin ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Network first, so a page is never older than the site; the kept copy only when offline. */
 async function page(request, path) {
