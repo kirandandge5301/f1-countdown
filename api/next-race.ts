@@ -2,6 +2,7 @@
  * Vercel Function at /api/next-race: the next race weekend as one small JSON (server/nextRace.ts).
  * Cached for 5 minutes at Vercel's edge, so the race-data services are asked at most that often.
  */
+import '../server/fetchAgent.js'; // first: Jolpica refuses Node's default User-Agent
 import { loadCalendar } from '../server/data.js';
 import { nextRaceJson } from '../server/nextRace.js';
 

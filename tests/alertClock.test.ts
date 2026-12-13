@@ -1,5 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PREFS, type Prefs } from '@/features/notifications/alerts';
 import { parseContent, type Content } from '@/features/playlist/content';
 import type { Meeting, RaceWeekend, SeasonCalendar, Session } from '@/services/openf1';
@@ -245,7 +246,12 @@ describe('the alarm clock', () => {
 
     const offline = clock('2027-03-13T15:45:00Z', { loadCalendar: async () => null });
     await putSubscriber(offline.redis, fan(1, 'UTC'));
-    expect(await offline.call(body)).toMatchObject({ ok: false, skipped: 'calendar not available' });
+    expect(await offline.call(body)).toMatchObject({ ok: false, retry: true, skipped: 'calendar not available' });
+    // Jolpica didn't answer, so only OpenF1's list came back: not enough to send either
+    const openF1Only = clock('2027-03-13T15:45:00Z', { loadCalendar: async () => ({ season: 2027, calendar: { ...calendar, source: 'openf1' } }) });
+    await putSubscriber(openF1Only.redis, fan(1, 'UTC'));
+    expect(await openF1Only.call(body)).toMatchObject({ retry: true });
+    expect((await clockAction(body, openF1Only.deps)).status).toBe(503); // QStash retries a 5xx
 
     const delayed = structuredClone(calendar);
     delayed.weekends[0].sessions[3].date_start = '2027-03-13T16:30:00Z';
@@ -258,7 +264,7 @@ describe('the alarm clock', () => {
     await putSubscriber(late.redis, fan(1, 'UTC'));
     expect(await late.call(body)).toMatchObject({ skipped: 'not the right moment' });
 
-    expect([...offline.sent, ...moved.sent, ...late.sent]).toEqual([]);
+    expect([...offline.sent, ...openF1Only.sent, ...moved.sent, ...late.sent]).toEqual([]);
   });
 
   it('looks for the qualifying result every 10 minutes, then tells awake fans now and sleeping fans at 08:00', async () => {
@@ -309,6 +315,34 @@ describe('the alarm clock', () => {
     expect(await c.call(body)).toMatchObject({ sent: 1 });
     expect(c.sent[0].notice.title).toBe("This week's race-week playlist is out · 5 tracks");
     expect(await c.call({ ...body, dropAt: '2027-03-13T05:00:00+05:30' })).toMatchObject({ skipped: 'playlist changed' });
+  });
+});
+
+describe('server requests', () => {
+  it("carry a User-Agent, because Jolpica refuses Node's default one (403)", async () => {
+    const seen: Array<string | null> = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push(new Headers(init?.headers).get('user-agent'));
+      return new Response('{}');
+    }) as typeof fetch;
+    try {
+      vi.resetModules();
+      await import('../server/fetchAgent.js');
+      await fetch('https://api.jolpi.ca/ergast/f1/2027/races.json');
+      await fetch('https://api.jolpi.ca/ergast/f1/2027/races.json', { headers: { 'User-Agent': 'own' } });
+      await fetch('https://api.jolpi.ca/ergast/f1/2027/races.json', { headers: { Accept: 'application/json' } });
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect(seen).toEqual(['race-alerts/1.0', 'own', 'race-alerts/1.0']);
+  });
+
+  it('is set up first in every Vercel Function', () => {
+    for (const file of ['api/push.ts', 'api/cron.ts', 'api/next-race.ts']) {
+      const firstImport = readFileSync(file, 'utf8').split('\n').find(line => line.startsWith('import'));
+      expect(firstImport).toContain("'../server/fetchAgent.js'");
+    }
   });
 });
 

@@ -52,8 +52,10 @@ Apple / Google / Mozilla / Microsoft push services ──▶ the fan's lock scre
   only come from Jolpica's own schedule ("provisional") gets no reminders. Cancelled sessions never.
   Races are matched by time, never by name (the site's own code does this).
 - **Right before sending**, the session time is loaded again from both sources. If it moved, the
-  reminder is re-booked for the new time. If the calendar can't be loaded, or the call comes at the
-  wrong moment, nothing is sent. Never a guess.
+  reminder is re-booked for the new time. If Jolpica can't be reached at that moment, the clock is
+  asked to retry a few minutes later; if the call comes at the wrong moment, nothing is sent. Never a guess.
+- The server's requests carry a plain User-Agent (`server/fetchAgent.ts`): Jolpica's bot filter
+  refuses Node's default one with a 403 (seen on the live site on 13 Dec, before this was added).
 - **Results:** from 10 minutes after the session, Jolpica is checked every 10 minutes until it has
   published. "Fastest in qualifying" stops once the race has started.
 - **Playlist:** read from `public/content/race-weeks.json` (race weeks only), checked again right before

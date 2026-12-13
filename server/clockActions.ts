@@ -145,11 +145,15 @@ async function sendReminder(body: Record<string, unknown>, deps: ClockDeps): Pro
   }
   if (await deps.redis.cmd<number>('EXISTS', `sent:${key}`)) return json(200, { ok: true, already: true });
 
-  // Right before sending: the session time again, from the sources (never a guess)
+  // Right before sending: the session time again, from the sources (never a guess). The reminder
+  // was booked from Jolpica's calendar, so without it now Jolpica didn't answer: the clock is told
+  // to try again (QStash retries within a few minutes), and nothing is sent meanwhile.
   const now = deps.now();
   const t = now.getTime();
   const loaded = await deps.loadCalendar(now);
-  if (!loaded || loaded.season !== season) return json(200, { ok: false, skipped: 'calendar not available' });
+  if (!loaded || loaded.season !== season || loaded.calendar.source !== 'jolpica') {
+    return json(503, { ok: false, retry: true, skipped: 'calendar not available' });
+  }
   const session = findSession(loaded.calendar, round, sessionName);
   if (!session) return json(200, { ok: true, skipped: 'session no longer listed' });
   const start = Date.parse(session.date_start);
