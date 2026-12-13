@@ -1,8 +1,32 @@
 # Project Status
 
-_Last updated: 2026-12-13 · live at https://gpcountdown.com from `main` · Full Send cards, phone share fix_
+_Last updated: 2026-12-14 · live at https://gpcountdown.com from `main` · installable app and race alerts_
 
 ## Done
+
+- **Installable app and race alerts (13-14 Dec 2026, live)**
+  - Kiran asked for GPCountdown to feel like an app on phones and send push notifications. Full guide:
+    `docs/notifications/README.md` (what fans get, how it works, setup, testing, turning it off, costs).
+  - **Installable:** `public/manifest.webmanifest` (standalone, black/red, icons 192 and 512, maskable),
+    `public/icon-512.png` (same red dot). A service worker (`src/sw/sw.js`, filled in by the build)
+    keeps only the app's own files so the Home Screen app opens offline; it never stores race data.
+    Offline, the saved calendar reads "Offline · last updated …". Off switch: `VITE_SERVICE_WORKER=off`.
+  - **Bell in the header** opens "Race alerts": 8 choices, 5 on by default (qualifying 15 min, lights out
+    in 1 hour, fastest in qualifying, race result, Friday playlist), at most 6 per race weekend, the
+    site's time zone, quiet hours 22:00-08:00 for results and the playlist. iPhone Safari gets an Add to
+    Home Screen guide; permission is asked only from the "Turn on notifications" tap. "Fastest in
+    qualifying", never "pole".
+  - **Server** (`api/`, `server/`): Upstash Redis (subscriptions; no names, emails or IPs) and Upstash
+    QStash (the clock: hourly planner, exact-minute sends), plus a daily Vercel cron as backup. Session
+    times re-checked from Jolpica and OpenF1 just before sending; only races Jolpica lists. New
+    dependency: `web-push` (server only, approved). `/api/next-race` gives the next weekend as JSON.
+  - **Privacy page** at `/privacy` (noindex), linked from the footer and the bell. No contact email
+    (Kiran's choice).
+  - **Fix after release:** Jolpica refused the server's requests (403, Node's default User-Agent);
+    server requests now send a plain one, and a reminder retries if Jolpica can't be reached.
+  - Keys: 9 values in Vercel (Production and Preview), Upstash account on the GPCountdown Google account,
+    Redis `gpcountdown` (free, us-east-1), QStash US region (free). `/favicon.ico` was already fine.
+  - Not tested on a real iPhone (Kiran chose not to). Tests 104 → 153.
 
 - **SEO quick wins (12 Dec 2026, PR #6)**
   - Kiran asked for the quick wins from the SEO audit (marketing channel, 12 Dec).
@@ -362,7 +386,9 @@ once its contents are available: that file was not accessible when this was writ
 - **Animated countdown video.**
 - **Playlist archive page.**
 - **Fan "my pick for pole" cards.**
-- **A privacy page** that mentions the Spotify and Apple Music embeds.
+- **Race alerts follow-ups:** first real alerts wait for Jolpica's 2027 calendar (no reminders or results
+  until it lists the races; playlist alerts don't depend on it). Test on a phone when convenient (checklist
+  in `docs/notifications/README.md`). Later: switch the site itself to `/api/next-race`; widgets/apps.
 - **`tech-spec.md` animation table** still describes the animations from before the motion polish.
 - **Broadcaster cards not confirmed by a source:** whether F1 TV Pro is sold in France, Germany and
   Brazil, the India (FanCode) and Canada (TSN, RDS) deals after 2026, and the always-shown
