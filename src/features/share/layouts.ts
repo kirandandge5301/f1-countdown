@@ -1,25 +1,5 @@
-/** The three card designs as data. */
-import type { LayoutId } from '@/features/playlist/content';
-import type { CardType, Format } from './cardModel';
-
-export type BandColor = 'white' | 'grey' | 'black';
-export type Slot = 'kicker' | 'title' | 'tagline' | 'subject' | 'hero' | 'caption' | 'details' | 'stamp' | 'wordmark';
-
-export interface Band {
-  color: BandColor;
-  /** share of the card's height */
-  ratio: Record<Format, number>;
-  /** overrides for one card type */
-  ratioFor?: Partial<Record<CardType, Record<Format, number>>>;
-  top: Slot[];
-  bottom: Slot[];
-}
-
-export interface Layout {
-  name: string;
-  heroMax: number;
-  bands: Band[];
-}
+/** The "Full Send" card design as data, plus the pure helpers it needs. */
+import type { Format } from './cardModel';
 
 // Instagram's own buttons cover the top and bottom of a Story, so text keeps clear of them.
 export const FORMATS: Record<Format, { w: number; h: number; safe: { x0: number; y0: number; x1: number; y1: number } }> = {
@@ -27,72 +7,24 @@ export const FORMATS: Record<Format, { w: number; h: number; safe: { x0: number;
   post: { w: 1080, h: 1350, safe: { x0: 80, y0: 80, x1: 1000, y1: 1270 } },
 };
 
-export const BAND_FILL: Record<BandColor, string> = { white: '#FFFFFF', grey: '#808080', black: '#0A0A0A' };
-
-// Contrast: grey bands take white text only. Small grey text on white is #767676 (4.5:1)
-// because #808080 is 3.95:1 there. The red title is never placed on grey.
-export const INK: Record<BandColor, { kicker: string; title: string; tagline: string; body: string; muted: string }> = {
-  white: { kicker: '#767676', title: '#E10600', tagline: '#111111', body: '#111111', muted: '#767676' },
-  grey: { kicker: '#FFFFFF', title: '#FFFFFF', tagline: '#FFFFFF', body: '#FFFFFF', muted: '#FFFFFF' },
-  black: { kicker: '#808080', title: '#E10600', tagline: '#CFCFCF', body: '#FFFFFF', muted: '#808080' },
+// Full red card. Small text is black (about 4.7:1 on the red); white is kept for large type only.
+export const COLORS = {
+  red: '#E10600',
+  black: '#0A0A0A',
+  white: '#FFFFFF',
+  streak: 'rgba(0,0,0,0.07)',
+  ghost: 'rgba(0,0,0,0.28)',
 };
 
-export const LAYOUTS: Record<LayoutId, Layout> = {
-  N8: {
-    name: 'Big number',
-    heroMax: 640,
-    bands: [
-      {
-        color: 'white',
-        ratio: { story: 0.38, post: 0.36 },
-        ratioFor: { qualifying: { story: 0.4, post: 0.4 }, reaction: { story: 0.32, post: 0.32 } },
-        top: ['kicker', 'title'], bottom: ['tagline', 'subject'],
-      },
-      { color: 'grey', ratio: { story: 0.62, post: 0.64 }, top: ['hero', 'caption'], bottom: ['details', 'stamp', 'wordmark'] },
-    ],
-  },
-  N7: {
-    name: 'Night',
-    heroMax: 300,
-    bands: [
-      {
-        color: 'black', ratio: { story: 0.5, post: 0.48 },
-        ratioFor: { playlist: { story: 0.42, post: 0.38 } },
-        top: ['kicker', 'title'], bottom: ['tagline', 'subject'],
-      },
-      { color: 'grey', ratio: { story: 0.5, post: 0.52 }, top: ['hero', 'caption'], bottom: ['details', 'stamp', 'wordmark'] },
-    ],
-  },
-  N3: {
-    name: 'Thirds',
-    heroMax: 300,
-    bands: [
-      {
-        color: 'white', ratio: { story: 0.35, post: 0.335 },
-        ratioFor: { playlist: { story: 0.28, post: 0.25 }, qualifying: { story: 0.39, post: 0.4 } },
-        top: ['kicker', 'title'], bottom: ['subject'],
-      },
-      {
-        color: 'grey', ratio: { story: 0.32, post: 0.315 },
-        ratioFor: { playlist: { story: 0.42, post: 0.46 }, qualifying: { story: 0.29, post: 0.29 } },
-        top: ['hero', 'caption'], bottom: [],
-      },
-      { color: 'black', ratio: { story: 0.33, post: 0.35 }, top: ['tagline'], bottom: ['details', 'stamp', 'wordmark'] },
-    ],
-  },
-};
+/** How far the big type leans (the "speed" slant), as a horizontal shift per pixel of height. */
+export const SLANT = 0.21;
+/** The big type is drawn narrower than the font, like a condensed racing face. */
+export const SQUEEZE = 0.86;
 
-/** Band edges in pixels, top to bottom. The last band always reaches the bottom edge. */
-export function bandEdges(layout: Layout, format: Format, type: CardType): Array<{ band: Band; y0: number; y1: number }> {
-  const { h } = FORMATS[format];
-  let y = 0;
-  return layout.bands.map((band, i) => {
-    const y0 = y;
-    const ratio = (band.ratioFor?.[type] ?? band.ratio)[format];
-    y = i === layout.bands.length - 1 ? h : Math.round(y0 + ratio * h);
-    return { band, y0, y1: y };
-  });
-}
+export const SIZES: Record<Format, { hero: number; phrase: number; title: number; kerb: number }> = {
+  story: { hero: 1150, phrase: 150, title: 76, kerb: 90 },
+  post: { hero: 780, phrase: 104, title: 62, kerb: 50 },
+};
 
 export interface TextStyle {
   size: number;
@@ -104,14 +36,31 @@ export interface TextStyle {
   spacing?: number;
 }
 
-export const STYLES: Record<Exclude<Slot, 'hero' | 'subject'> | 'subjectName' | 'subjectTeam', TextStyle> = {
-  kicker: { size: 38, min: 30, weight: 500, maxLines: 2, lineHeight: 1.25, spacing: 3 },
-  title: { size: 116, min: 56, weight: 800, maxLines: 3, lineHeight: 1.0 },
-  tagline: { size: 68, min: 46, weight: 400, maxLines: 2, lineHeight: 1.1, serif: true },
-  subjectName: { size: 68, min: 44, weight: 800, maxLines: 2, lineHeight: 1.08 },
-  subjectTeam: { size: 46, min: 40, weight: 500, maxLines: 1, lineHeight: 1.2 },
-  caption: { size: 64, min: 44, weight: 500, maxLines: 2, lineHeight: 1.15 },
-  details: { size: 46, min: 40, weight: 500, maxLines: 2, lineHeight: 1.22 },
-  stamp: { size: 40, min: 40, weight: 500, maxLines: 2, lineHeight: 1.2 },
-  wordmark: { size: 44, min: 40, weight: 800, maxLines: 1, lineHeight: 1.2, spacing: 6 },
-};
+export const STYLES = {
+  kicker: { size: 34, min: 28, weight: 800, maxLines: 2, lineHeight: 1.25, spacing: 6 },
+  title: { size: 76, min: 48, weight: 400, maxLines: 2, lineHeight: 1.05, serif: true },
+  tagline: { size: 54, min: 40, weight: 400, maxLines: 2, lineHeight: 1.1, serif: true },
+  subjectName: { size: 72, min: 46, weight: 800, maxLines: 2, lineHeight: 1.02 },
+  subjectTeam: { size: 44, min: 36, weight: 600, maxLines: 1, lineHeight: 1.2 },
+  details: { size: 38, min: 32, weight: 600, maxLines: 2, lineHeight: 1.2 },
+  stamp: { size: 30, min: 28, weight: 500, maxLines: 2, lineHeight: 1.2 },
+  wordmark: { size: 32, min: 28, weight: 800, maxLines: 1, lineHeight: 1.2, spacing: 9 },
+} satisfies Record<string, TextStyle>;
+
+/**
+ * The hero caption as shouted, stacked words: "days to lights out" → DAYS. / TO. / LIGHTS. OUT.
+ * The last line is the white one. Past three words, words pair up so the stack stays short.
+ */
+export function shoutLines(caption: string): string[] {
+  const words = caption
+    .replace(/·/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(w => `${w.toUpperCase().replace(/[.,]+$/, '')}.`);
+  if (words.length <= 3) return words;
+  // Keep the last two words together as the punchline, then pair up from the front
+  const lines = [words.slice(-2).join(' ')];
+  const rest = words.slice(0, -2);
+  while (rest.length > 2) lines.unshift(rest.splice(-2).join(' '));
+  return [...rest, ...lines];
+}

@@ -12,7 +12,8 @@ import { renderCard } from './render';
 import { defaultEntry } from './defaultEntry';
 
 const FIELD = 'w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)]';
-const LAYOUT_OPTIONS: Array<[LayoutId, string]> = [['N8', 'N8 Big number'], ['N7', 'N7 Night'], ['N3', 'N3 Thirds']];
+// One card design (Full Send); the week's layout only decides how the countdown is written
+const LAYOUT_OPTIONS: Array<[LayoutId, string]> = [['N8', 'N8 Days (03)'], ['N7', 'N7 Days, hours, minutes'], ['N3', 'N3 Days, hours, minutes']];
 
 function CardPreview({ model, layout, format }: { model: CardModel; layout: LayoutId; format: Format }) {
   const holder = useRef<HTMLDivElement>(null);

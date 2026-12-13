@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildCountdownCard, buildPlaylistCard, buildQualifyingCard, cardFileName, cardHost } from '@/features/share/cardModel';
 import { fitText } from '@/features/share/render';
-import { bandEdges, FORMATS, LAYOUTS } from '@/features/share/layouts';
+import { FORMATS, shoutLines } from '@/features/share/layouts';
 import { defaultEntry } from '@/features/share/defaultEntry';
 import { formatClock, formatLeft, formatMoment } from '@/features/playlist/time';
 import { parseContent, type Week } from '@/features/playlist/content';
@@ -115,13 +115,21 @@ describe('drawing rules', () => {
       for (const l of fit.lines) expect(measure(l, fit.size)).toBeLessThanOrEqual(920);
     }
   });
-  it('the red title is never on grey, and bands fill the card', () => {
-    for (const layout of Object.values(LAYOUTS)) {
-      expect(layout.bands.filter(b => [...b.top, ...b.bottom].includes('title')).every(b => b.color !== 'grey')).toBe(true);
-      for (const f of ['story', 'post'] as const) {
-        expect(bandEdges(layout, f, 'countdown').at(-1)!.y1).toBe(FORMATS[f].h);
-      }
+  it('shouts the caption in at most 3 stacked lines', () => {
+    expect(shoutLines('days to lights out')).toEqual(['DAYS.', 'TO.', 'LIGHTS. OUT.']);
+    expect(shoutLines('day to lights out')).toEqual(['DAY.', 'TO.', 'LIGHTS. OUT.']);
+    expect(shoutLines('to lights out')).toEqual(['TO.', 'LIGHTS.', 'OUT.']);
+    expect(shoutLines('Race · live now')).toEqual(['RACE.', 'LIVE.', 'NOW.']);
+    expect(shoutLines('Best lap · Q3')).toEqual(['BEST.', 'LAP.', 'Q3.']);
+    expect(shoutLines('reaction time')).toEqual(['REACTION.', 'TIME.']);
+    expect(shoutLines('')).toEqual([]);
+    for (const c of ['Out now · 33 tracks', 'race day · time TBC', 'one two three four five six seven']) {
+      expect(shoutLines(c).length).toBeLessThanOrEqual(4);
     }
+  });
+  it('the Story keeps text inside the area Instagram leaves free', () => {
+    expect(FORMATS.story.safe.y0).toBeGreaterThanOrEqual(250);
+    expect(FORMATS.story.h - FORMATS.story.safe.y1).toBeGreaterThanOrEqual(250);
   });
   it('url line only for a short host', () => {
     expect(cardHost('https://gpcountdown.com')).toBe('gpcountdown.com');

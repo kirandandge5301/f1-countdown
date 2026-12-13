@@ -1,12 +1,16 @@
-/** Draws a CardModel on a canvas. Text wraps, then shrinks, then (last resort) gets an ellipsis. */
+/**
+ * Draws a CardModel on a canvas in the "Full Send" design: full red, a giant slanted number,
+ * the caption shouted in stacked words, a kerb stripe along the bottom.
+ * Text wraps, then shrinks, then (last resort) gets an ellipsis.
+ */
 import type { LayoutId } from '@/features/playlist/content';
 import type { CardModel, Format } from './cardModel';
 import { loadCardFonts, SANS, SERIF } from './fonts';
-import { BAND_FILL, bandEdges, FORMATS, INK, LAYOUTS, STYLES, type BandColor, type Slot, type TextStyle } from './layouts';
+import { COLORS, FORMATS, shoutLines, SIZES, SLANT, SQUEEZE, STYLES, type TextStyle } from './layouts';
 
-const PAD = 48;          // space between text and a band's edge
-const GAP = 20;          // space between two slots
-const GREY_MIN = 40;     // smallest text allowed on grey
+const GAP = 24;          // space between two blocks
+const CAP = 0.73;        // height of a capital or digit, as a share of the font size
+const SMALL_INK = 'rgba(10,10,10,0.82)';
 
 export type Measure = (text: string, size: number) => number;
 export interface Fitted { lines: string[]; size: number }
@@ -51,6 +55,8 @@ export function fitText(measure: Measure, text: string, width: number, start: nu
 
 interface Block {
   height: number;
+  /** extra space above this block */
+  before?: number;
   draw: (y: number) => void;
 }
 
@@ -75,6 +81,7 @@ async function loadCover(src: string): Promise<CanvasImageSource & { width: numb
 }
 
 export interface RenderOptions {
+  /** the week's layout choice: it only changes how the countdown is written (see cardModel) */
   layout: LayoutId;
   format: Format;
   watermark?: string;
@@ -84,8 +91,8 @@ export async function renderCard(model: CardModel, options: RenderOptions): Prom
   await loadCardFonts();
   const cover = model.cover ? await loadCover(model.cover) : null;
 
-  const layout = LAYOUTS[options.layout];
   const { w, h, safe } = FORMATS[options.format];
+  const size = SIZES[options.format];
   const width = safe.x1 - safe.x0;
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -94,21 +101,36 @@ export async function renderCard(model: CardModel, options: RenderOptions): Prom
   if (!ctx) throw new Error('Canvas is not available');
   ctx.textBaseline = 'alphabetic';
 
-  const setFont = (size: number, weight: number, serif = false, spacing = 0) => {
-    ctx.font = serif ? `italic 400 ${size}px ${SERIF}` : `${weight} ${size}px ${SANS}`;
+  const setFont = (px: number, weight: number, serif = false, spacing = 0) => {
+    ctx.font = serif ? `italic 400 ${px}px ${SERIF}` : `${weight} ${px}px ${SANS}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = `${spacing}px`;
   };
 
-  const textBlock = (text: string, style: TextStyle, color: string, band: BandColor, scale: number): Block => {
-    const min = band === 'grey' ? Math.max(style.min, GREY_MIN) : style.min;
-    const measure: Measure = (t, size) => {
-      setFont(size, style.weight, style.serif, style.spacing);
+  // ---- Background: red, faint speed streaks, kerb stripe ----
+  ctx.fillStyle = COLORS.red;
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.rotate(-0.14);
+  ctx.fillStyle = COLORS.streak;
+  for (let y = -200; y < h + 400; y += 50) ctx.fillRect(-200, y, w + 400, 4);
+  ctx.restore();
+  const kerbW = size.kerb;
+  for (let x = 0, i = 0; x < w; x += kerbW, i++) {
+    ctx.fillStyle = i % 2 ? COLORS.black : COLORS.white;
+    ctx.fillRect(x, h - size.kerb, kerbW, size.kerb);
+  }
+
+  // ---- Blocks ----
+  const textBlock = (text: string, style: TextStyle, color: string, scale: number, before = 0): Block => {
+    const measure: Measure = (t, px) => {
+      setFont(px, style.weight, style.serif, style.spacing);
       return ctx.measureText(t).width;
     };
-    const fit = fitText(measure, text, width, Math.round(style.size * scale), min, style.maxLines);
+    const fit = fitText(measure, text, width, Math.round(style.size * scale), style.min, style.maxLines);
     const step = fit.size * style.lineHeight;
     return {
       height: step * fit.lines.length,
+      before,
       draw: y => {
         setFont(fit.size, style.weight, style.serif, style.spacing);
         ctx.fillStyle = color;
@@ -117,87 +139,156 @@ export async function renderCard(model: CardModel, options: RenderOptions): Prom
     };
   };
 
-  const slotBlocks = (slot: Slot, band: BandColor, scale: number): Block[] => {
-    const ink = INK[band];
-    switch (slot) {
-      case 'kicker': return [textBlock(model.kicker, STYLES.kicker, ink.kicker, band, scale)];
-      case 'title': return [textBlock(model.title.replace('Grand Prix', 'Grand\u00a0Prix'), STYLES.title, ink.title, band, scale)];
-      case 'tagline': return model.tagline ? [textBlock(model.tagline, STYLES.tagline, ink.tagline, band, scale)] : [];
-      case 'subject': return model.subject
-        ? [
-            textBlock(model.subject.name, STYLES.subjectName, ink.body, band, scale),
-            textBlock(model.subject.team, STYLES.subjectTeam, ink.body, band, scale),
-          ]
-        : [];
-      case 'caption': return model.heroCaption ? [textBlock(model.heroCaption, STYLES.caption, ink.body, band, scale)] : [];
-      case 'details': return model.details.map(d => textBlock(d, STYLES.details, ink.body, band, scale));
-      case 'stamp': return model.stamp ? [textBlock(model.stamp, STYLES.stamp, ink.muted, band, scale)] : [];
-      case 'wordmark': {
-        const mark = textBlock(model.wordmark, STYLES.wordmark, ink.body, band, scale);
-        return model.url ? [mark, textBlock(model.url, STYLES.stamp, ink.muted, band, scale)] : [mark];
-      }
-      case 'hero': return []; // drawn separately: it takes whatever height is left
+  /** Big slanted type: narrower than the font and leaning forward. Width includes the lean. */
+  const slantWidth = (text: string, px: number) => {
+    setFont(px, 800, false, -px * 0.02);
+    return ctx.measureText(text).width * SQUEEZE + SLANT * CAP * px;
+  };
+  const drawSlanted = (text: string, x: number, baseline: number, px: number, mode: 'fill' | 'ghost', color: string) => {
+    ctx.save();
+    ctx.translate(x, baseline);
+    ctx.transform(SQUEEZE, 0, -SLANT, 1, 0, 0);
+    setFont(px, 800, false, -px * 0.02);
+    if (mode === 'fill') {
+      ctx.fillStyle = color;
+      ctx.fillText(text, 0, 0);
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(3, px * 0.006);
+      ctx.strokeText(text, 0, 0);
     }
+    ctx.restore();
   };
 
-  const stackHeight = (blocks: Block[]) => blocks.reduce((sum, b) => sum + b.height, 0) + GAP * Math.max(0, blocks.length - 1);
+  // The hero may run wider than the text column: it starts left of it and nearly touches the right edge
+  const heroLeft = safe.x0 - 30;
+  const heroWidth = w - heroLeft - 24;
 
-  for (const { band, y0, y1 } of bandEdges(layout, options.format, model.type)) {
-    ctx.fillStyle = BAND_FILL[band.color];
-    ctx.fillRect(0, y0, w, y1 - y0);
+  /** The hero takes the height the other blocks leave over (`room`), as large as the width allows. */
+  const heroBlock = (room: number): Block => {
+    if (cover) {
+      const side = Math.round(Math.min(width * 0.86, room / 1.08));
+      return {
+        height: side * 1.08,
+        before: 16,
+        draw: y => {
+          const crop = Math.min(cover.width, cover.height);
+          ctx.save();
+          ctx.translate(safe.x0 + side / 2 + 10, y + side * 0.54);
+          ctx.rotate(-0.07);
+          ctx.shadowColor = 'rgba(0,0,0,0.45)';
+          ctx.shadowBlur = 50;
+          ctx.shadowOffsetY = 24;
+          ctx.drawImage(cover, (cover.width - crop) / 2, (cover.height - crop) / 2, crop, crop, -side / 2, -side / 2, side, side);
+          ctx.restore();
+        },
+      };
+    }
+    // A one-digit count reads like a race clock: 3 → 03
+    const hero = /^\d$/.test(model.hero) ? `0${model.hero}` : model.hero;
+    let px = Math.round(Math.min(size.hero, room / CAP));
+    while (px > 80 && slantWidth(hero, px) > heroWidth) px -= 4;
+    const cap = CAP * px;
+    return {
+      height: cap,
+      before: 30,
+      draw: y => {
+        drawSlanted(hero, heroLeft - px * 0.035, y + cap + px * 0.03, px, 'ghost', COLORS.ghost);
+        drawSlanted(hero, heroLeft, y + cap, px, 'fill', COLORS.black);
+      },
+    };
+  };
 
-    const top = Math.max(y0 + PAD, safe.y0);
-    const bottom = Math.min(y1 - PAD, safe.y1);
-    const hasHero = band.top.includes('hero');
-    const heroMin = hasHero ? (cover ? 240 : 110) : 0;
+  const phraseBlock = (scale: number): Block | null => {
+    const lines = shoutLines(model.heroCaption);
+    if (lines.length === 0) return null;
+    // One size for every line, so the stack reads as one shout
+    let px = Math.round(size.phrase * scale);
+    while (px > 40 && lines.some(l => slantWidth(l, px) > width)) px -= 2;
+    const step = px * 0.92;
+    return {
+      height: step * lines.length,
+      before: 34 * scale,
+      draw: y => lines.forEach((line, i) => {
+        const last = i === lines.length - 1;
+        drawSlanted(line, safe.x0, y + step * i + CAP * px, px, 'fill', last ? COLORS.white : COLORS.black);
+      }),
+    };
+  };
 
-    // Shrink everything in the band together until it fits
-    let above: Block[] = [];
-    let below: Block[] = [];
-    for (let scale = 1; scale >= 0.5; scale -= 0.04) {
-      above = band.top.flatMap(s => slotBlocks(s, band.color, scale));
-      below = band.bottom.flatMap(s => slotBlocks(s, band.color, scale));
-      const groups = [above, below].filter(g => g.length > 0);
-      const gaps = groups.length === 2 ? GAP * 2 : 0;
-      const need = stackHeight(above) + stackHeight(below) + gaps + (hasHero ? heroMin + GAP * 1.5 : 0);
-      if (need <= bottom - top) break;
+  /** Everything above the bottom group except the hero, which goes in at index 1 once its room is known. */
+  const topBlocks = (scale: number): Block[] => {
+    const blocks: Block[] = [textBlock(model.kicker, STYLES.kicker, COLORS.black, scale)];
+    const phrase = phraseBlock(scale);
+    if (phrase) blocks.push(phrase);
+    if (model.subject) {
+      blocks.push(textBlock(model.subject.name, STYLES.subjectName, COLORS.black, scale, 20));
+      blocks.push(textBlock(model.subject.team, STYLES.subjectTeam, COLORS.black, scale));
     }
+    blocks.push(textBlock(model.title, STYLES.title, COLORS.white, scale, 16));
+    if (model.tagline) blocks.push(textBlock(model.tagline, STYLES.tagline, COLORS.black, scale));
+    return blocks;
+  };
 
-    let y = top;
-    if (hasHero) {
-      const reserved = stackHeight(above) + (above.length ? GAP * 1.5 : 0) + (below.length ? stackHeight(below) + GAP * 2 : 0);
-      const room = bottom - top - reserved;
-      if (cover) {
-        const side = Math.min(room, width);
-        const crop = Math.min(cover.width, cover.height);
-        ctx.drawImage(cover, (cover.width - crop) / 2, (cover.height - crop) / 2, crop, crop, safe.x0, y, side, side);
-        y += side;
-      } else {
-        const measure: Measure = (t, size) => {
-          setFont(size, 300, false, -size * 0.03);
-          return ctx.measureText(t).width;
-        };
-        const fit = fitText(measure, model.hero, width, Math.min(layout.heroMax, Math.floor(room / 0.76)), 72, 1);
-        const height = fit.size * 0.76;
-        // A hero alone with its caption is centred in its band
-        if (below.length === 0) y += Math.max(0, (room - height) / 2);
-        setFont(fit.size, 300, false, -fit.size * 0.03);
-        ctx.fillStyle = INK[band.color].body;
-        ctx.fillText(fit.lines[0], safe.x0 - fit.size * 0.04, y + fit.size * 0.74);
-        y += height;
-      }
-      y += GAP * 1.5;
-    }
-    for (const b of above) {
-      b.draw(y);
-      y += b.height + GAP;
-    }
-    let up = bottom - stackHeight(below);
-    for (const b of below) {
-      b.draw(up);
-      up += b.height + GAP;
-    }
+  const bottomBlocks = (scale: number): Block[] => {
+    const blocks = model.details.map(d => textBlock(d, STYLES.details, COLORS.black, scale));
+    if (model.stamp) blocks.push(textBlock(model.stamp, STYLES.stamp, SMALL_INK, scale));
+    // Wordmark and site address share the last line
+    const markHeight = STYLES.wordmark.size * STYLES.wordmark.lineHeight;
+    blocks.push({
+      height: markHeight,
+      before: 10,
+      draw: y => {
+        const base = y + STYLES.wordmark.size * 0.8;
+        setFont(STYLES.wordmark.size, STYLES.wordmark.weight, false, STYLES.wordmark.spacing);
+        ctx.fillStyle = COLORS.black;
+        ctx.textAlign = 'left';
+        ctx.fillText(model.wordmark, safe.x0, base);
+        if (model.url) {
+          setFont(STYLES.stamp.size, 700, false, 2);
+          ctx.fillStyle = COLORS.black;
+          ctx.textAlign = 'right';
+          ctx.fillText(model.url.toUpperCase(), safe.x1, base);
+          ctx.textAlign = 'left';
+        }
+      },
+    });
+    return blocks;
+  };
+
+  const stackHeight = (blocks: Block[]) =>
+    blocks.reduce((sum, b, i) => sum + b.height + (i ? GAP + (b.before ?? 0) : 0), 0);
+
+  // Shrink the words together until the hero has at least its minimum room; it then fills the rest
+  const heroMin = options.format === 'story' ? 380 : 260;
+  const heroGaps = GAP + 30; // the gap above the hero, as heroBlock sets it
+  let top: Block[] = [];
+  let bottom: Block[] = [];
+  let room = 0;
+  for (let scale = 1; scale >= 0.5; scale -= 0.04) {
+    top = topBlocks(scale);
+    bottom = bottomBlocks(scale);
+    room = safe.y1 - safe.y0 - stackHeight(top) - stackHeight(bottom) - GAP * 2 - heroGaps;
+    if (room >= heroMin) break;
   }
+  top.splice(1, 0, heroBlock(Math.max(room, 120)));
+
+  // Space the hero couldn't use (it hit the card's width) is shared out between the top blocks
+  const spare = safe.y1 - safe.y0 - stackHeight(top) - stackHeight(bottom) - GAP * 2;
+  const extra = spare > 0 ? Math.min(110, spare / top.length) : 0;
+
+  let y = safe.y0;
+  top.forEach((b, i) => {
+    if (i) y += GAP + (b.before ?? 0) + extra;
+    b.draw(y);
+    y += b.height;
+  });
+  let up = safe.y1 - stackHeight(bottom);
+  bottom.forEach((b, i) => {
+    if (i) up += GAP + (b.before ?? 0);
+    b.draw(up);
+    up += b.height;
+  });
 
   if (options.watermark) {
     ctx.save();
